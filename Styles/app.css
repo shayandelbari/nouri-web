@@ -1,0 +1,133 @@
+/*
+  Nouri web: Tailwind entry file.
+  Compiled into wwwroot/css/app.css by `npm run css:watch` (dev) or automatically on `dotnet build`.
+  Never edit wwwroot/css/app.css by hand; it is generated and git-ignored.
+
+  Design tokens use the same semantic names as the Android app (shadcn-style).
+  When a value changes here, change it in the Android colors.xml too so both apps stay in sync.
+*/
+
+/* source(none) turns off automatic file scanning; we list exactly where our class names live,
+   so Tailwind doesn't pick up junk from wwwroot/lib (jQuery), bin/ or obj/. */
+@import "tailwindcss" source(none);
+@source "../Views";
+@source "../wwwroot/js";
+
+/* ---------- 1. Token values: light theme ---------- */
+:root {
+  color-scheme: light;
+
+  --background: #FBFAF6;            /* page background (warm off-white) */
+  --foreground: #1B1C18;            /* default text */
+
+  --card: #FFFFFF;                  /* raised surfaces: cards, header, inputs */
+  --card-foreground: #1B1C18;
+
+  --primary: #2E6A3F;               /* brand green: main actions, links */
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #E7EEE3;             /* low-emphasis actions, chips */
+  --secondary-foreground: #1F3326;
+
+  --muted: #F1F0EA;                 /* subtle backgrounds */
+  --muted-foreground: #5E6159;      /* secondary text */
+
+  --accent: #F2B84B;                /* honey highlight: deal / discount badges */
+  --accent-foreground: #3D2A00;
+
+  --warning: #B45309;               /* e.g. posting about to expire */
+  --warning-foreground: #FFFFFF;
+
+  --destructive: #BA1A1A;           /* delete, errors */
+  --destructive-foreground: #FFFFFF;
+
+  --border: #DCDDD3;
+  --input: #C9CBBF;                 /* input borders */
+  --ring: #2E6A3F;                  /* keyboard focus outline */
+}
+
+/* ---------- 2. Dark theme: same names, different values ---------- */
+/* Follows the OS setting, like Android's values-night folder. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --background: #121411;
+    --foreground: #E3E3DC;
+
+    --card: #1B1D19;
+    --card-foreground: #E3E3DC;
+
+    --primary: #8FD5A0;
+    --primary-foreground: #003919;
+
+    --secondary: #2B3A2F;
+    --secondary-foreground: #D3E8D5;
+
+    --muted: #23251F;
+    --muted-foreground: #A6A99F;
+
+    --accent: #F5C66B;
+    --accent-foreground: #3D2A00;
+
+    --warning: #FBBF24;
+    --warning-foreground: #3B2300;
+
+    --destructive: #FFB4AB;
+    --destructive-foreground: #690005;
+
+    --border: #34372F;
+    --input: #44473F;
+    --ring: #8FD5A0;
+  }
+}
+
+/* ---------- 3. Turn the tokens into Tailwind utilities ---------- */
+/* Each --color-X creates bg-X, text-X, border-X, ring-X, etc. (e.g. bg-primary, text-muted-foreground).
+   "inline" makes the utilities use var(--primary) directly, so they switch automatically in dark mode. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+/* Non-color tokens don't change between light and dark, so they go straight into @theme.
+   Corner radii follow Material 3's shape scale, so cards and fields match the Android app. */
+@theme {
+  --radius-xs: 4px;    /* extra-small: chips, small badges */
+  --radius-sm: 8px;    /* small: text fields */
+  --radius-md: 12px;   /* medium: cards */
+  --radius-lg: 16px;   /* large: dialogs, sheets */
+  --radius-xl: 28px;   /* extra-large: big hero surfaces */
+  /* Buttons use rounded-full, like Material 3 buttons. */
+}
+
+/* ---------- 4. Base styles ---------- */
+@layer base {
+  /* Tailwind v4 borders default to the text color; use our border token instead. */
+  *, ::before, ::after {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+}

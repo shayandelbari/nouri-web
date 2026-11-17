@@ -1,7 +1,15 @@
+using Nouri.Web.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Development only: keep wwwroot/css/app.css rebuilt from Styles/app.css while the app runs.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddHostedService<TailwindWatcher>();
+}
 
 var app = builder.Build();
 

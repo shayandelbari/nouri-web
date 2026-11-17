@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Tailwind output (generated from Styles/app.css)
+wwwroot/css/app.css

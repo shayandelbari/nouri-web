@@ -6,4 +6,53 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <!--
+    Tailwind / npm integration, so `dotnet build`, `dotnet watch` and `dotnet publish` handle the CSS themselves.
+    In Development, Infrastructure/TailwindWatcher.cs also keeps the CSS rebuilt while the app runs.
+  -->
+
+  <!-- package.json and package-lock.json are build tooling, not app files: keep them out of the publish output. -->
+  <ItemGroup>
+    <Content Update="package.json;package-lock.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <!-- Every file Tailwind reads. If none changed since the last build, the Tailwind step is skipped. -->
+  <ItemGroup>
+    <TailwindInput Include="Styles/**/*.css;Views/**/*.cshtml;wwwroot/js/**/*.js" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TailwindArgs>-i ./Styles/app.css -o ./wwwroot/css/app.css</TailwindArgs>
+    <TailwindArgs Condition="'$(Configuration)' == 'Release'">$(TailwindArgs) --minify</TailwindArgs>
+  </PropertyGroup>
+
+  <!-- Runs `npm install` on the first build and again whenever package.json or package-lock.json changes. -->
+  <Target Name="NpmInstall" BeforeTargets="TailwindBuild"
+          Inputs="package.json;package-lock.json" Outputs="node_modules/.install-stamp">
+    <Exec Command="npm install" />
+    <Touch Files="node_modules/.install-stamp" AlwaysCreate="true" />
+  </Target>
+
+  <!--
+    Compiles Styles/app.css into wwwroot/css/app.css before the build collects static assets.
+    Debug: readable CSS. Release/publish: minified. The stamp lives in obj/<Configuration>/,
+    so switching between Debug and Release always rebuilds the CSS.
+  -->
+  <Target Name="TailwindBuild" BeforeTargets="BeforeBuild"
+          Inputs="@(TailwindInput);package-lock.json"
+          Outputs="wwwroot/css/app.css;$(IntermediateOutputPath)tailwind.stamp">
+    <Exec Command="npx @tailwindcss/cli $(TailwindArgs)" />
+    <Touch Files="$(IntermediateOutputPath)tailwind.stamp" AlwaysCreate="true" />
+
+    <!-- On a fresh clone app.css didn't exist when the project was loaded, so register it as a static asset now. -->
+    <ItemGroup>
+      <Content Include="wwwroot/css/app.css" Exclude="@(Content)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- `dotnet clean` also removes the generated CSS. -->
+  <Target Name="TailwindClean" AfterTargets="Clean">
+    <Delete Files="wwwroot/css/app.css;$(IntermediateOutputPath)tailwind.stamp" />
+  </Target>
+
 </Project>
