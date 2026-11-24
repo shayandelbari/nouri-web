@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Nouri.Web.Models.Account;
@@ -13,6 +14,8 @@ public sealed class AccountController(
     NouriApiClient api,
     ILogger<AccountController> logger) : Controller
 {
+    // ---------- Login ----------
+
     [HttpGet]
     public IActionResult Login(string? returnUrl = null)
     {
@@ -45,41 +48,82 @@ public sealed class AccountController(
             if (me is null)
             {
                 // Firebase knows this user, but POST /api/me never happened (sign-up was interrupted).
-                // The sign-up commit will send them to the role picker to finish instead.
+                // A later commit will send them to a role picker to finish instead.
                 ModelState.AddModelError(string.Empty, "Your account setup isn't finished yet.");
                 return View(model);
             }
 
-            if (me.Status == AccountStatus.Suspended)
+            if (await TrySignInAsync(me, tokens, model.RememberMe))
             {
-                ModelState.AddModelError(string.Empty, "This account has been suspended.");
-                return View(model);
+                return RedirectToLocal(model.ReturnUrl);
             }
-
-            await HttpContext.SignInAsync(
-                AuthCookie.Scheme,
-                AuthCookie.CreatePrincipal(me),
-                AuthCookie.CreateProperties(tokens, model.RememberMe));
-
-            return RedirectToLocal(model.ReturnUrl);
         }
-        catch (FirebaseAuthException ex)
+        catch (Exception ex) when (IsExpected(ex))
         {
-            ModelState.AddModelError(string.Empty, ex.Message);
-        }
-        catch (NouriApiException ex)
-        {
-            logger.LogWarning(ex, "Nouri API rejected /api/me during login ({Status})", ex.StatusCode);
-            ModelState.AddModelError(string.Empty, ex.Message);
-        }
-        catch (HttpRequestException ex)
-        {
-            logger.LogError(ex, "Couldn't reach Firebase or the Nouri API during login");
-            ModelState.AddModelError(string.Empty, "Couldn't reach the server. Please try again.");
+            AddError(ex, "login");
         }
 
         return View(model);
     }
+
+    // ---------- Sign-up ----------
+
+    /// <summary>
+    /// Step 1, /Account/Register: choose client or restaurant.
+    /// Step 2, /Account/Register?role=Restaurant: the email and password form for that role.
+    /// An unknown role (like ?role=Admin) doesn't bind, so it falls back to step 1.
+    /// </summary>
+    [HttpGet]
+    public IActionResult Register(SignupRole? role)
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        return role is null
+            ? View("ChooseRole")
+            : View(new RegisterViewModel { Role = role.Value });
+    }
+
+    /// <summary>Creates the Firebase login, then the Nouri account (POST /api/me), then signs the user in.</summary>
+    [HttpPost]
+    public async Task<IActionResult> Register(RegisterViewModel model, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        FirebaseTokens tokens;
+        try
+        {
+            tokens = await firebase.SignUpAsync(model.Email, model.Password, ct);
+        }
+        catch (FirebaseAuthException ex) when (ex.Code == "EMAIL_EXISTS")
+        {
+            // Shown under the email field rather than at the top of the form.
+            ModelState.AddModelError(nameof(model.Email), ex.Message);
+            return View(model);
+        }
+        catch (Exception ex) when (IsExpected(ex))
+        {
+            AddError(ex, "sign-up");
+            return View(model);
+        }
+
+        if (await TryCreateAccountAndSignInAsync(tokens, model.Role, ct))
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        // The Firebase login exists but the Nouri account doesn't.
+        ModelState.AddModelError(string.Empty,
+            "Your login was created, but we couldn't finish setting up your account. Please try again later.");
+        return View(model);
+    }
+
+    // ---------- Logout and access denied ----------
 
     /// <summary>
     /// A POST (from a form with an anti-forgery token), never a link: otherwise any site could log users out
@@ -95,6 +139,74 @@ public sealed class AccountController(
     /// <summary>Where [Authorize(Roles = ...)] sends a signed-in user who doesn't have the right role.</summary>
     [HttpGet]
     public IActionResult AccessDenied() => View();
+
+    // ---------- Helpers ----------
+
+    /// <summary>
+    /// POST /api/me with the chosen role, then signs in. Adds a form error and returns false if it fails.
+    /// A 409 means the account already exists (e.g. the form was submitted twice), so that account is used.
+    /// </summary>
+    private async Task<bool> TryCreateAccountAndSignInAsync(FirebaseTokens tokens, SignupRole role, CancellationToken ct)
+    {
+        try
+        {
+            MeResponse? me;
+            try
+            {
+                me = await api.CreateMeAsync(tokens.IdToken, role, ct);
+            }
+            catch (NouriApiException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
+            {
+                me = await api.GetMeAsync(tokens.IdToken, ct);
+            }
+
+            return me is not null && await TrySignInAsync(me, tokens, rememberMe: false);
+        }
+        catch (Exception ex) when (IsExpected(ex))
+        {
+            AddError(ex, "account setup");
+            return false;
+        }
+    }
+
+    /// <summary>Issues the login cookie, unless the account is suspended.</summary>
+    private async Task<bool> TrySignInAsync(MeResponse me, FirebaseTokens tokens, bool rememberMe)
+    {
+        if (me.Status == AccountStatus.Suspended)
+        {
+            ModelState.AddModelError(string.Empty, "This account has been suspended.");
+            return false;
+        }
+
+        await HttpContext.SignInAsync(
+            AuthCookie.Scheme,
+            AuthCookie.CreatePrincipal(me),
+            AuthCookie.CreateProperties(tokens, rememberMe));
+        return true;
+    }
+
+    /// <summary>The failures a user can cause or retry: bad credentials, an API error, or a server that's unreachable.</summary>
+    private static bool IsExpected(Exception ex) =>
+        ex is FirebaseAuthException or NouriApiException or HttpRequestException;
+
+    /// <summary>Turns an expected failure into a message at the top of the form.</summary>
+    private void AddError(Exception ex, string action)
+    {
+        switch (ex)
+        {
+            case FirebaseAuthException:
+                ModelState.AddModelError(string.Empty, ex.Message);
+                break;
+            case NouriApiException apiError:
+                logger.LogWarning(ex, "Nouri API error during {Action} ({Status})", action, apiError.StatusCode);
+                ModelState.AddModelError(string.Empty, ex.Message);
+                break;
+            default:
+                logger.LogError(ex, "Couldn't reach Firebase or the Nouri API during {Action}", action);
+                ModelState.AddModelError(string.Empty, "Couldn't reach the server. Please try again.");
+                break;
+        }
+    }
 
     /// <summary>
     /// Only follows return URLs on this site. A link like /Account/Login?returnUrl=https://evil.example

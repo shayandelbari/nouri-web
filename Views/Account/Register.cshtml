@@ -1,0 +1,47 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Sign up";
+    var roleName = Model.Role == SignupRole.Restaurant ? "restaurant" : "client";
+}
+
+<div class="mx-auto max-w-sm">
+    <h1 class="text-2xl font-bold">Create a @roleName account</h1>
+    <p class="mt-1 text-sm text-muted-foreground">
+        Not what you meant?
+        <a asp-action="Register" asp-route-role="" class="font-medium text-primary hover:underline">Choose again</a>
+    </p>
+
+    <form asp-action="Register" method="post" class="mt-6 space-y-4">
+        <div asp-validation-summary="ModelOnly"></div>
+        <input asp-for="Role" type="hidden" />
+
+        <div>
+            <label asp-for="Email" class="label"></label>
+            <input asp-for="Email" class="input" autocomplete="email" autofocus />
+            <span asp-validation-for="Email"></span>
+        </div>
+
+        <div>
+            <label asp-for="Password" class="label"></label>
+            <input asp-for="Password" class="input" autocomplete="new-password" />
+            <span asp-validation-for="Password"></span>
+        </div>
+
+        <div>
+            <label asp-for="ConfirmPassword" class="label"></label>
+            <input asp-for="ConfirmPassword" class="input" autocomplete="new-password" />
+            <span asp-validation-for="ConfirmPassword"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full">Create account</button>
+    </form>
+
+    <p class="mt-6 text-sm text-muted-foreground">
+        Already have an account?
+        <a asp-action="Login" class="font-medium text-primary hover:underline">Log in</a>
+    </p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

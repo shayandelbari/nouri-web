@@ -1,0 +1,18 @@
+﻿@*
+    The two role choices as big buttons named "role". The page that uses this wraps it in a <form>,
+    e.g. a GET form on sign-up, which turns the choice into ?role=Client.
+*@
+
+<div class="grid gap-4 sm:grid-cols-2">
+    <button type="submit" name="role" value="@SignupRole.Client"
+            class="rounded-md border bg-card p-5 text-left transition-colors hover:border-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
+        <span class="block font-semibold">I'm looking for food</span>
+        <span class="mt-1 block text-sm text-muted-foreground">Find discounted surplus food from restaurants near you.</span>
+    </button>
+
+    <button type="submit" name="role" value="@SignupRole.Restaurant"
+            class="rounded-md border bg-card p-5 text-left transition-colors hover:border-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
+        <span class="block font-semibold">I'm a restaurant</span>
+        <span class="mt-1 block text-sm text-muted-foreground">Sell your leftover food instead of throwing it away.</span>
+    </button>
+</div>
