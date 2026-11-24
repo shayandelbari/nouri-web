@@ -4,6 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Lets `dotnet user-secrets` store local secrets (like the Firebase key) outside the repo. -->
+    <UserSecretsId>c97fd584-8669-45ea-b211-1ddcf635b615</UserSecretsId>
   </PropertyGroup>
 
   <!--

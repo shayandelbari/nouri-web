@@ -7,6 +7,24 @@ ASP.NET Core MVC (.NET 10) client for Nouri, styled with Tailwind CSS v4. It tal
 - .NET 10 SDK
 - Node.js 20+ (only used to build the CSS; nothing Node-related runs in production)
 
+## Configuration
+
+| Setting | Development | Deployment (environment variable) |
+| --- | --- | --- |
+| `NouriApi:BaseUrl`: where the Spring API runs | `appsettings.Development.json` (`http://localhost:8080`) | `NouriApi__BaseUrl` |
+| `Firebase:WebApiKey`: used to sign users in | `dotnet user-secrets` (below) | `Firebase__WebApiKey` |
+
+The app won't start if either is missing. It stops with a message saying which setting to add.
+
+**Setting the Firebase key (once per machine):** copy the **Web API Key** from the Firebase console (Project settings → General). Then, in this folder, run:
+
+```bash
+dotnet user-secrets set "Firebase:WebApiKey" "<paste the key>"
+dotnet user-secrets list    # shows this project's secrets
+```
+
+User-secrets are stored in your user profile, not in the project folder, so the key can't be committed, published or zipped by accident. Each teammate runs this command on their own machine.
+
 ## Run it
 
 ```bash
