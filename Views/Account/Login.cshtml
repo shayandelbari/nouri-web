@@ -1,0 +1,38 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="mx-auto max-w-sm">
+    <h1 class="text-2xl font-bold">Log in</h1>
+    <p class="mt-1 text-sm text-muted-foreground">Welcome back to Nouri.</p>
+
+    <form asp-action="Login" method="post" class="mt-6 space-y-4">
+        @* Errors that aren't about one field: wrong password, server unreachable... *@
+        <div asp-validation-summary="ModelOnly"></div>
+        <input asp-for="ReturnUrl" type="hidden" />
+
+        <div>
+            <label asp-for="Email" class="label"></label>
+            <input asp-for="Email" class="input" autocomplete="email" autofocus />
+            <span asp-validation-for="Email"></span>
+        </div>
+
+        <div>
+            <label asp-for="Password" class="label"></label>
+            <input asp-for="Password" class="input" autocomplete="current-password" />
+            <span asp-validation-for="Password"></span>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm">
+            <input asp-for="RememberMe" class="size-4 accent-primary" />
+            @Html.DisplayNameFor(m => m.RememberMe)
+        </label>
+
+        <button type="submit" class="btn btn-primary w-full">Log in</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

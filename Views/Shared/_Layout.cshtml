@@ -13,6 +13,21 @@
             <a class="text-lg font-semibold text-primary" asp-area="" asp-controller="Home" asp-action="Index">Nouri</a>
             <a class="text-sm text-muted-foreground hover:text-foreground" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
             <a class="text-sm text-muted-foreground hover:text-foreground" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+
+            <div class="ml-auto flex items-center gap-3 text-sm">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="text-muted-foreground">@User.Identity.Name</span>
+                    @* Logout is a POST form (with an anti-forgery token), not a link. *@
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="btn btn-ghost">Log out</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-primary" asp-area="" asp-controller="Account" asp-action="Login">Log in</a>
+                }
+            </div>
         </nav>
     </header>
 

@@ -1,13 +1,20 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Nouri.Web.Infrastructure;
 using Nouri.Web.Options;
+using Nouri.Web.Services.Auth;
 using Nouri.Web.Services.Firebase;
 using Nouri.Web.Services.NouriApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Every POST form must carry the anti-forgery token that <form asp-action> adds automatically.
+    // This stops other sites from submitting forms on behalf of a logged-in user (CSRF).
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
 
 // Development only: keep wwwroot/css/app.css rebuilt from Styles/app.css while the app runs.
 if (builder.Environment.IsDevelopment())
@@ -39,6 +46,18 @@ builder.Services.AddHttpClient<NouriApiClient>((services, client) =>
     client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
 });
 
+// ---------- Authentication ----------
+// Logged-in users are remembered with an encrypted, HttpOnly cookie. Services/Auth/AuthCookie.cs builds its contents.
+builder.Services.AddAuthentication(AuthCookie.Scheme)
+    .AddCookie(AuthCookie.Scheme, options =>
+    {
+        options.Cookie.Name = "Nouri.Auth";
+        options.LoginPath = "/Account/Login";               // where [Authorize] sends users who aren't logged in
+        options.AccessDeniedPath = "/Account/AccessDenied"; // where it sends users without the required role
+        options.ExpireTimeSpan = TimeSpan.FromDays(14);
+        options.SlidingExpiration = true;                   // using the site pushes the expiry forward
+    });
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -52,7 +71,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthorization();
+app.UseAuthentication(); // reads the login cookie and sets `User`
+app.UseAuthorization();  // then checks [Authorize] rules against `User`
 
 app.MapStaticAssets();
 

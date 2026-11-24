@@ -167,3 +167,31 @@
 .validation-summary-valid {
   display: none;
 }
+
+/* ---------- 6. Reusable component classes ---------- */
+/* Small building blocks used on many pages, so each view doesn't repeat the same long class lists.
+   They sit in the "components" layer, so a utility class on the element still wins:
+   <button class="btn btn-primary w-full"> gets the button styles plus full width. */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors;
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80;
+  }
+  .btn-ghost {
+    @apply text-foreground hover:bg-muted;
+  }
+
+  .label {
+    @apply mb-1 block text-sm font-medium;
+  }
+  .input {
+    @apply w-full rounded-sm border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground;
+    @apply focus-visible:outline-2 focus-visible:outline-ring;
+  }
+}
