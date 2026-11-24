@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Nouri.Web.Models.Account;
@@ -14,6 +15,12 @@ public sealed class AccountController(
     NouriApiClient api,
     ILogger<AccountController> logger) : Controller
 {
+    /// <summary>
+    /// TempData key for a Firebase login that has no Nouri account yet (sign-up was interrupted).
+    /// TempData lives in a cookie that ASP.NET encrypts, so the tokens can't be read or changed in the browser.
+    /// </summary>
+    private const string PendingSignupKey = "PendingSignup";
+
     // ---------- Login ----------
 
     [HttpGet]
@@ -48,9 +55,9 @@ public sealed class AccountController(
             if (me is null)
             {
                 // Firebase knows this user, but POST /api/me never happened (sign-up was interrupted).
-                // A later commit will send them to a role picker to finish instead.
-                ModelState.AddModelError(string.Empty, "Your account setup isn't finished yet.");
-                return View(model);
+                // Keep the tokens for a moment and let them pick a role to finish.
+                TempData[PendingSignupKey] = JsonSerializer.Serialize(tokens);
+                return RedirectToAction(nameof(FinishSetup));
             }
 
             if (await TrySignInAsync(me, tokens, model.RememberMe))
@@ -117,10 +124,46 @@ public sealed class AccountController(
             return RedirectToAction("Index", "Home");
         }
 
-        // The Firebase login exists but the Nouri account doesn't.
+        // The Firebase login exists but the Nouri account doesn't. Logging in will offer to finish it.
         ModelState.AddModelError(string.Empty,
-            "Your login was created, but we couldn't finish setting up your account. Please try again later.");
+            "Your login was created, but we couldn't finish setting up your account. Log in to try again.");
         return View(model);
+    }
+
+    // ---------- Finishing an interrupted sign-up ----------
+
+    [HttpGet]
+    public IActionResult FinishSetup()
+    {
+        // Peek reads without using it up, so the value is still there for the POST.
+        return TempData.Peek(PendingSignupKey) is null
+            ? RedirectToAction(nameof(Login))
+            : View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> FinishSetup(SignupRole? role, CancellationToken ct)
+    {
+        if (role is null)
+        {
+            // Nothing (or something unknown) was picked: show the choice again.
+            return RedirectToAction(nameof(FinishSetup));
+        }
+
+        if (TempData[PendingSignupKey] is not string json
+            || JsonSerializer.Deserialize<FirebaseTokens>(json) is not { } tokens)
+        {
+            return RedirectToAction(nameof(Login));
+        }
+
+        if (await TryCreateAccountAndSignInAsync(tokens, role.Value, ct))
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        // Keep the tokens so they can try again from this page.
+        TempData.Keep(PendingSignupKey);
+        return View();
     }
 
     // ---------- Logout and access denied ----------

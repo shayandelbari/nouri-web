@@ -1,0 +1,13 @@
+﻿@{
+    ViewData["Title"] = "Finish setting up";
+}
+
+<div class="mx-auto max-w-xl">
+    <h1 class="text-2xl font-bold">Finish setting up your account</h1>
+    <p class="mt-1 text-sm text-muted-foreground">Your sign-up didn't finish last time. How will you use Nouri?</p>
+
+    <form asp-action="FinishSetup" method="post" class="mt-6">
+        <div asp-validation-summary="ModelOnly"></div>
+        <partial name="_RoleOptions" />
+    </form>
+</div>
