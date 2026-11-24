@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Tailwind output (generated from Styles/app.css)
 wwwroot/css/app.css
+
+# IDE
+.vscode
