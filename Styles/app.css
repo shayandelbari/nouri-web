@@ -131,3 +131,39 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* ---------- 5. ASP.NET form validation ---------- */
+/* ASP.NET adds these class names itself: the tag helpers add them when the server returns a form with
+   ModelState errors, and jquery-validation-unobtrusive toggles them in the browser as the user types.
+   Tailwind can't see classes added at runtime, so they're styled here instead of with utility classes.
+   They're deliberately outside @layer: unlayered CSS beats Tailwind utilities, so the red border wins
+   over an input's own `border-input` class. */
+
+/* The invalid input itself */
+.input-validation-error {
+  border-color: var(--color-destructive);
+}
+.input-validation-error:focus-visible {
+  outline-color: var(--color-destructive);
+}
+
+/* The message under a field: <span asp-validation-for="Email"></span> */
+.field-validation-error {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--color-destructive);
+}
+
+/* The error list at the top of a form: <div asp-validation-summary="ModelOnly"></div> */
+.validation-summary-errors {
+  margin-bottom: 1rem;
+  border: 1px solid var(--color-destructive);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-destructive);
+}
+.validation-summary-valid {
+  display: none;
+}
