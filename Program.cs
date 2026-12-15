@@ -39,12 +39,18 @@ builder.Services.AddOptions<FirebaseOptions>()
 // ---------- HTTP clients ----------
 // AddHttpClient registers each client class and gives it a managed HttpClient (no `new HttpClient()` anywhere).
 builder.Services.AddHttpClient<FirebaseAuthClient>();
+
+// Lets BearerTokenHandler read the current user's cookie from outside a controller.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<BearerTokenHandler>();
+
 builder.Services.AddHttpClient<NouriApiClient>((services, client) =>
-{
-    var baseUrl = services.GetRequiredService<IOptions<NouriApiOptions>>().Value.BaseUrl;
-    // The trailing slash matters: without it, relative paths like "api/me" would replace the last URL segment.
-    client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
-});
+    {
+        var baseUrl = services.GetRequiredService<IOptions<NouriApiOptions>>().Value.BaseUrl;
+        // The trailing slash matters: without it, relative paths like "api/me" would replace the last URL segment.
+        client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
+    })
+    .AddHttpMessageHandler<BearerTokenHandler>(); // every API call carries the signed-in user's ID token
 
 // ---------- Authentication ----------
 // Logged-in users are remembered with an encrypted, HttpOnly cookie. Services/Auth/AuthCookie.cs builds its contents.
@@ -56,7 +62,11 @@ builder.Services.AddAuthentication(AuthCookie.Scheme)
         options.AccessDeniedPath = "/Account/AccessDenied"; // where it sends users without the required role
         options.ExpireTimeSpan = TimeSpan.FromDays(14);
         options.SlidingExpiration = true;                   // using the site pushes the expiry forward
+        options.EventsType = typeof(AuthCookieEvents);      // refreshes the Firebase token inside the cookie
     });
+
+// One instance per request, created by dependency injection (so it can use the HTTP clients).
+builder.Services.AddScoped<AuthCookieEvents>();
 
 var app = builder.Build();
 
