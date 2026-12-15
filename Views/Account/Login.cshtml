@@ -24,10 +24,13 @@
             <span asp-validation-for="Password"></span>
         </div>
 
-        <label class="flex items-center gap-2 text-sm">
-            <input asp-for="RememberMe" class="size-4 accent-primary" />
-            @Html.DisplayNameFor(m => m.RememberMe)
-        </label>
+        <div class="flex items-center justify-between gap-4 text-sm">
+            <label class="flex items-center gap-2">
+                <input asp-for="RememberMe" class="size-4 accent-primary" />
+                @Html.DisplayNameFor(m => m.RememberMe)
+            </label>
+            <a asp-action="ForgotPassword" class="font-medium text-primary hover:underline">Forgot password?</a>
+        </div>
 
         <button type="submit" class="btn btn-primary w-full">Log in</button>
     </form>

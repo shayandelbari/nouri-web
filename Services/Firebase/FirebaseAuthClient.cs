@@ -49,12 +49,23 @@ public sealed class FirebaseAuthClient(HttpClient http, IOptions<FirebaseOptions
         return new FirebaseTokens(result.UserId, result.IdToken, result.RefreshToken, ExpiresAt(result.ExpiresIn));
     }
 
-    /// <summary>Asks Firebase to email the user a password-reset link.</summary>
+    /// <summary>
+    /// Asks Firebase to email the user a password-reset link. The link opens a page hosted by Firebase,
+    /// where they choose the new password.
+    /// Succeeds even if no usable account has this email: telling the caller would let anyone check who uses Nouri.
+    /// </summary>
     public async Task SendPasswordResetEmailAsync(string email, CancellationToken ct = default)
     {
         var body = new { requestType = "PASSWORD_RESET", email };
         using var response = await http.PostAsJsonAsync($"{IdentityToolkitUrl}:sendOobCode?key={ApiKey}", body, ct);
-        await ThrowIfFailedAsync(response, ct);
+        try
+        {
+            await ThrowIfFailedAsync(response, ct);
+        }
+        catch (FirebaseAuthException ex) when (ex.Code is "EMAIL_NOT_FOUND" or "USER_DISABLED")
+        {
+            // Firebase only says this when email enumeration protection is off. Keep it to ourselves.
+        }
     }
 
     private async Task<T> PostJsonAsync<T>(string url, object body, CancellationToken ct)

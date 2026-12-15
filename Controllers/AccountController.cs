@@ -21,6 +21,9 @@ public sealed class AccountController(
     /// </summary>
     private const string PendingSignupKey = "PendingSignup";
 
+    /// <summary>TempData key for the address a reset link was just requested for, shown on the confirmation page.</summary>
+    private const string ResetEmailKey = "ResetEmail";
+
     // ---------- Login ----------
 
     [HttpGet]
@@ -72,6 +75,44 @@ public sealed class AccountController(
 
         return View(model);
     }
+
+    // ---------- Forgot password ----------
+
+    [HttpGet]
+    public IActionResult ForgotPassword() => View(new ForgotPasswordViewModel());
+
+    /// <summary>
+    /// Firebase sends the email and hosts the page where the new password is chosen, so our part ends here.
+    /// Redirecting after the POST means refreshing the confirmation page doesn't send another email.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        try
+        {
+            await firebase.SendPasswordResetEmailAsync(model.Email, ct);
+        }
+        catch (Exception ex) when (IsExpected(ex))
+        {
+            AddError(ex, "password reset");
+            return View(model);
+        }
+
+        TempData[ResetEmailKey] = model.Email;
+        return RedirectToAction(nameof(ForgotPasswordSent));
+    }
+
+    [HttpGet]
+    public IActionResult ForgotPasswordSent() =>
+        // Peek, so the page still works after a refresh.
+        TempData.Peek(ResetEmailKey) is string email
+            ? View(model: email)
+            : RedirectToAction(nameof(ForgotPassword));
 
     // ---------- Sign-up ----------
 

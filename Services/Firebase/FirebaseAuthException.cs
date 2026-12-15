@@ -18,7 +18,7 @@ public sealed class FirebaseAuthException(string code, string message) : Excepti
         // password was wrong, so neither do we. The older codes are kept in case it's turned off.
         "INVALID_LOGIN_CREDENTIALS" or "EMAIL_NOT_FOUND" or "INVALID_PASSWORD" => "Email or password is incorrect.",
         "USER_DISABLED" => "This account has been disabled.",
-        "TOO_MANY_ATTEMPTS_TRY_LATER" => "Too many attempts. Please try again later.",
+        "TOO_MANY_ATTEMPTS_TRY_LATER" or "RESET_PASSWORD_EXCEED_LIMIT" => "Too many attempts. Please try again later.",
         "TOKEN_EXPIRED" or "INVALID_REFRESH_TOKEN" or "USER_NOT_FOUND" => "Your session has expired. Please sign in again.",
         "OPERATION_NOT_ALLOWED" => "Email and password sign-in isn't enabled in the Firebase project.",
         _ => "Something went wrong. Please try again."
