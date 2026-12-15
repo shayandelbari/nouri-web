@@ -2,6 +2,8 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
+using Nouri.Web.Infrastructure;
+using Nouri.Web.Models;
 using Nouri.Web.Models.Account;
 using Nouri.Web.Models.Api;
 using Nouri.Web.Services.Auth;
@@ -162,6 +164,7 @@ public sealed class AccountController(
 
         if (await TryCreateAccountAndSignInAsync(tokens, model.Role, ct))
         {
+            TempData.AddToast(ToastVariant.Success, "Your account is ready.", title: "Welcome to Nouri!");
             return RedirectToAction("Index", "Home");
         }
 
@@ -199,6 +202,7 @@ public sealed class AccountController(
 
         if (await TryCreateAccountAndSignInAsync(tokens, role.Value, ct))
         {
+            TempData.AddToast(ToastVariant.Success, "Your account is ready.", title: "Welcome to Nouri!");
             return RedirectToAction("Index", "Home");
         }
 
@@ -217,6 +221,7 @@ public sealed class AccountController(
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(AuthCookie.Scheme);
+        TempData.AddToast(ToastVariant.Info, "You've been logged out.");
         return RedirectToAction("Index", "Home");
     }
 

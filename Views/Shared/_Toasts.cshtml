@@ -1,0 +1,11 @@
+﻿@using Nouri.Web.Infrastructure
+@*
+    Where toasts appear: bottom-right on larger screens, full width on phones. wwwroot/js/toast.js adds them here
+    and sets this list's height to the size of the stack, so hovering anywhere on the stack expands it.
+    aria-live makes screen readers announce each new toast.
+*@
+<ol id="toasts" aria-label="Notifications" aria-live="polite"
+    class="fixed inset-x-4 bottom-4 z-50 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[356px]"></ol>
+
+@* Toasts queued by controllers with TempData.AddToast(...). type="application/json" means the browser doesn't run it. *@
+<script type="application/json" id="server-toasts">@Html.Raw(TempData.TakeToastsJson())</script>
