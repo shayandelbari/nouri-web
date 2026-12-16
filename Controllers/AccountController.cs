@@ -12,6 +12,8 @@ using Nouri.Web.Services.NouriApi;
 
 namespace Nouri.Web.Controllers;
 
+/// <summary>Sign-up, login, finish-setup and logout. Form errors show as toasts, see ModelErrorsAsToastsAttribute.</summary>
+[ModelErrorsAsToasts]
 public sealed class AccountController(
     FirebaseAuthClient firebase,
     NouriApiClient api,

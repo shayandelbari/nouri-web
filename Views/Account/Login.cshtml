@@ -8,8 +8,6 @@
     <p class="mt-1 text-sm text-muted-foreground">Welcome back to Nouri.</p>
 
     <form asp-action="Login" method="post" class="mt-6 space-y-4">
-        @* Errors that aren't about one field: wrong password, server unreachable... *@
-        <div asp-validation-summary="ModelOnly"></div>
         <input asp-for="ReturnUrl" type="hidden" />
 
         <div>
