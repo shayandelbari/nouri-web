@@ -1,0 +1,8 @@
+﻿@inject CurrentRestaurant Current
+<a asp-area="Restaurant" asp-controller="Home" asp-action="Index" class="flex min-w-0 items-center gap-2" title="@(Current.Profile?.Name ?? "Dashboard")">
+    @if (Current.Profile?.Logo is { } logo)
+    {
+        <img src="@logo.Url" alt="" class="size-8 shrink-0 rounded-sm border object-cover" />
+    }
+    <span class="sidebar-label truncate text-sm font-semibold">@(Current.Profile?.Name ?? "Nouri")</span>
+</a>

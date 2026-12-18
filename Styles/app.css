@@ -11,6 +11,7 @@
    so Tailwind doesn't pick up junk from wwwroot/lib (jQuery), bin/ or obj/. */
 @import "tailwindcss" source(none);
 @source "../Views";
+@source "../Areas";
 @source "../wwwroot/js";
 
 /* ---------- 1. Token values: light theme ---------- */
@@ -193,5 +194,61 @@
   .input {
     @apply w-full rounded-sm border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground;
     @apply focus-visible:outline-2 focus-visible:outline-ring;
+  }
+}
+
+/* ---------- 7. Sidebar (_DashboardLayout.cshtml) ---------- */
+/* <body> carries the state: data-state="expanded|collapsed" and data-mobile="open|closed". sidebar.js changes them. */
+@layer components {
+  .sidebar {
+    @apply sticky top-0 z-40 flex h-dvh w-64 shrink-0 flex-col overflow-hidden border-r bg-card text-card-foreground;
+    transition: width 200ms, translate 200ms, visibility 200ms;
+  }
+  .sidebar-header {
+    @apply flex items-center justify-between gap-2 p-3;
+  }
+  .sidebar-link {
+    @apply flex h-9 cursor-pointer items-center gap-3 rounded-sm px-2.5 text-sm text-muted-foreground transition-colors;
+    @apply hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring;
+  }
+  .sidebar-link[aria-current="page"] {
+    @apply bg-secondary font-medium text-secondary-foreground;
+  }
+  .sidebar-label {
+    @apply whitespace-nowrap;
+  }
+  .sidebar-icon-button {
+    @apply inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground;
+    @apply hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring;
+  }
+
+  /* Larger screens, collapsed: icons only. The labels stay readable for screen readers. */
+  @media (width >= 48rem) {
+    [data-state="collapsed"] .sidebar {
+      @apply w-15;
+    }
+    [data-state="collapsed"] .sidebar-header {
+      @apply flex-col;
+    }
+    [data-state="collapsed"] .sidebar-label {
+      @apply sr-only;
+    }
+  }
+
+  /* Phones: it slides over the page. "visibility" also keeps Tab from reaching the links while it's closed. */
+  @media (width < 48rem) {
+    .sidebar {
+      @apply fixed left-0;
+    }
+    [data-mobile="closed"] .sidebar {
+      @apply invisible -translate-x-full;
+    }
+  }
+
+  /* No sliding for people who turned animations off */
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar {
+      transition: none;
+    }
   }
 }

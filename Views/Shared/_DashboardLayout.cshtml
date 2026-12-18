@@ -1,0 +1,64 @@
+﻿@{
+    // sidebar.js saves the choice in this cookie. Reading it here means the page arrives with the right width,
+    // instead of loading expanded and then jumping.
+    var collapsed = Context.Request.Cookies["sidebar_state"] == "collapsed";
+}
+@*
+    Layout for signed-in roles with their own area: a sidebar on the left, the page on the right.
+    Each area provides two partials in its Views/Shared: _SidebarHeader (who is signed in) and _SidebarNav (the links).
+*@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+</head>
+@* data-state: expanded or collapsed (larger screens). data-mobile: open or closed (phones). sidebar.js changes both. *@
+<body class="group/sidebar flex min-h-screen" data-state="@(collapsed ? "collapsed" : "expanded")" data-mobile="closed">
+    <aside id="sidebar" class="sidebar" aria-label="Sidebar">
+        <div class="sidebar-header">
+            <partial name="_SidebarHeader" />
+            <button type="button" data-sidebar-toggle class="sidebar-icon-button" aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl/⌘ B)"
+                    aria-controls="sidebar" aria-expanded="@(collapsed ? "false" : "true")">
+                <partial name="_Icon" model='"sidebar"' />
+            </button>
+        </div>
+
+        <nav class="flex-1 space-y-1 overflow-y-auto p-2" aria-label="Main">
+            <partial name="_SidebarNav" />
+        </nav>
+
+        <div class="border-t p-2">
+            <p class="sidebar-label truncate px-2.5 pb-1 text-xs text-muted-foreground">@User.Identity?.Name</p>
+            @* Logout is a POST form (with an anti-forgery token), not a link. *@
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="sidebar-link w-full" title="Log out">
+                    <partial name="_Icon" model='"logout"' />
+                    <span class="sidebar-label">Log out</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    @* Phones only: darkens the page behind the open sidebar. Tapping it closes the sidebar. *@
+    <div data-sidebar-toggle class="fixed inset-0 z-30 hidden bg-black/50 max-md:group-data-[mobile=open]/sidebar:block"></div>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+        @* Phones only: the sidebar is hidden there, so something has to open it. *@
+        <div class="flex h-14 items-center gap-2 border-b bg-card px-4 md:hidden">
+            <button type="button" data-sidebar-toggle class="sidebar-icon-button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                <partial name="_Icon" model='"sidebar"' />
+            </button>
+            <span class="font-semibold text-primary">Nouri</span>
+        </div>
+
+        <main role="main" class="w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">
+            @RenderBody()
+        </main>
+    </div>
+
+    <partial name="_Toasts" />
+    <partial name="_Scripts" />
+    <script src="~/js/sidebar.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,14 @@
+﻿@{
+    // Highlights the link of the page we're on. null leaves the attribute out.
+    string? IfCurrent(string controller) =>
+        ViewContext.RouteData.Values["controller"] as string == controller ? "page" : null;
+}
+@* title is the tooltip, for when the sidebar is collapsed and only shows icons. *@
+<a asp-area="Restaurant" asp-controller="Home" asp-action="Index" class="sidebar-link" aria-current="@IfCurrent("Home")" title="Dashboard">
+    <partial name="_Icon" model='"home"' />
+    <span class="sidebar-label">Dashboard</span>
+</a>
+<a asp-area="Restaurant" asp-controller="Profile" asp-action="Edit" class="sidebar-link" aria-current="@IfCurrent("Profile")" title="Restaurant profile">
+    <partial name="_Icon" model='"store"' />
+    <span class="sidebar-label">Restaurant profile</span>
+</a>
