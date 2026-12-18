@@ -1,0 +1,22 @@
+﻿@model PostingViewModel
+@* What's asked for every posting, whatever the food. *@
+<div class="grid gap-4 sm:grid-cols-2">
+    <div>
+        <label asp-for="Price" class="label"></label>
+        <input asp-for="Price" type="number" step="0.01" inputmode="decimal" class="input" />
+    </div>
+    <div>
+        <label asp-for="Inventory" class="label"></label>
+        <input asp-for="Inventory" type="number" step="1" inputmode="numeric" class="input" />
+    </div>
+    <div>
+        <label asp-for="ExpiryDate" class="label"></label>
+        @* posting-form.js warns about a time outside the branch's opening hours. *@
+        <input asp-for="ExpiryDate" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="input"
+               data-expiry-date data-branch-name="@Model.Branch!.Name" data-hours="@Model.Branch.HoursJson()" />
+    </div>
+    <div>
+        <label asp-for="MaxPerOrder" class="label"></label>
+        <input asp-for="MaxPerOrder" type="number" step="1" inputmode="numeric" class="input" />
+    </div>
+</div>

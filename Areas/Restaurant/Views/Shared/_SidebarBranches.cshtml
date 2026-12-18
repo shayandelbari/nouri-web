@@ -1,9 +1,10 @@
 ﻿@using Nouri.Web.Services.NouriApi
 @inject CurrentRestaurant Current
 @{
+    // The branch to highlight: from the address on the branch's own pages, or set by a page that belongs to one.
     var openId = ViewContext.RouteData.Values["controller"] as string == "Branches"
         ? ViewContext.RouteData.Values["id"] as string
-        : null;
+        : ViewData["BranchId"] as string;
 
     IReadOnlyList<BranchResponse> branches = [];
     try

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Nouri.Web.Infrastructure;
 using Nouri.Web.Models.Api;
 
@@ -18,6 +19,10 @@ public static class OpeningHours
             .ToList();
         return openings.Count == 0 ? "Closed" : string.Join(", ", openings);
     }
+
+    /// <summary>The week's hours as JSON, for posting-form.js. Day 0 is Sunday, the same in C# and in JavaScript.</summary>
+    public static string HoursJson(this BranchResponse branch) => JsonSerializer.Serialize(
+        branch.WorkingHours.Select(hours => new { day = (int)hours.DayOfWeek, opens = hours.StartTime, closes = hours.EndTime }));
 
     /// <summary>When the branch closes next, at least half an hour from now. Without opening hours, three hours from now.</summary>
     public static DateTime NextClosing(this BranchResponse branch)

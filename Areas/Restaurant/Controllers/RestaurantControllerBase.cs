@@ -25,8 +25,8 @@ public abstract class RestaurantControllerBase(ILogger logger) : Controller
         ModelState.AddModelError(string.Empty, LogAndExplain(ex, action));
 
     /// <summary>For actions that redirect: ModelState is gone after a redirect, but a toast in TempData isn't.</summary>
-    protected void AddErrorToast(Exception ex, string action) =>
-        TempData.AddToast(ToastVariant.Error, LogAndExplain(ex, action));
+    protected void AddErrorToast(Exception ex, string action, string? title = null) =>
+        TempData.AddToast(ToastVariant.Error, LogAndExplain(ex, action), title);
 
     private string LogAndExplain(Exception ex, string action)
     {

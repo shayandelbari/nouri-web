@@ -1,0 +1,40 @@
+﻿@model PostingViewModel
+@{
+    ViewData["Title"] = $"{(Model.Id is null ? "New posting" : "Edit draft")} - {Model.Branch!.Name}";
+    ViewData["BranchId"] = Model.BranchId; // highlights the branch in the sidebar
+}
+@*
+    Two kinds of information, told apart by where they sit: the tinted surface holds the food item, which is
+    described once and reused; the open fields under it are about this posting only.
+*@
+<form asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" data-posting-form class="max-w-3xl space-y-6">
+    <input asp-for="BranchId" type="hidden" />
+
+    @* group/food: lets the new item's fields appear when the + tile is picked, with CSS alone. *@
+    <section class="food-surface group/food" aria-label="Food">
+        <partial name="_FoodPicker" />
+        <div class="mt-4 hidden border-t pt-4 group-has-[[data-new-item]:checked]/food:block">
+            <partial name="_NewFoodFields" />
+        </div>
+    </section>
+
+    <section class="px-4" aria-label="This posting">
+        <partial name="_PostingFields" />
+    </section>
+
+    <div class="flex flex-wrap gap-3 px-4">
+        @* Pressing Enter in a field uses the first button of the form. That's the draft, so nothing goes on sale by accident. *@
+        <button type="submit" name="publish" value="false" class="btn @(Model.CanPublish ? "btn-secondary order-2" : "btn-primary")">Save draft</button>
+        @if (Model.CanPublish)
+        {
+            <button type="submit" name="publish" value="true" class="btn btn-primary order-1">Publish</button>
+        }
+        <a asp-controller="Branches" asp-action="Details" asp-route-id="@Model.BranchId" class="btn btn-ghost order-3">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/image-input.js" asp-append-version="true"></script>
+    <script src="~/js/posting-form.js" asp-append-version="true"></script>
+}

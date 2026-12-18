@@ -11,6 +11,7 @@ public sealed record PostingResponse(
     long OriginalPrice, // cents
     long Price,         // cents
     int Inventory,
+    int? MaxPerOrder,
     PostingStatus Status,
     DateTimeOffset ExpiryDate,
     string? FoodName,

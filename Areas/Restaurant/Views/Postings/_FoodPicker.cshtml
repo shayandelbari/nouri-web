@@ -1,0 +1,20 @@
+﻿@model PostingViewModel
+@* Pick one: a new food item (+), or one the restaurant already has. Each tile is a label around a radio button. *@
+<div class="-m-1 grid max-h-96 grid-cols-2 gap-3 overflow-y-auto p-1 sm:grid-cols-3 md:grid-cols-4" role="radiogroup" aria-label="Food item">
+    <label class="food-tile min-h-32 items-center justify-center border-dashed text-muted-foreground has-checked:text-primary">
+        <input asp-for="FoodItemId" type="radio" value="@PostingViewModel.NewItemId" id="food-new" data-new-item class="sr-only" />
+        <partial name="_Icon" model='"plus"' />
+        <span class="mt-1 font-medium">New item</span>
+    </label>
+    @foreach (var item in Model.FoodItems)
+    {
+        <label class="food-tile">
+            <input asp-for="FoodItemId" type="radio" value="@item.Id" id="food-@item.Id" class="sr-only" />
+            <span class="block aspect-4/3 w-full"><partial name="_FoodPhoto" model="new Avatar(item.Name, item.Image?.Url)" /></span>
+            <span class="flex flex-1 flex-col p-2">
+                <span class="line-clamp-2 font-medium wrap-anywhere">@item.Name</span>
+                <span class="mt-auto text-muted-foreground">@Money.Format(item.RegularPrice)</span>
+            </span>
+        </label>
+    }
+</div>

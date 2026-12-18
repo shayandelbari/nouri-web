@@ -1,0 +1,53 @@
+﻿@model PostingViewModel
+@{
+    var item = Model.NewItem;
+    IEnumerable<ChipOption> Allergens(List<Allergen> selected) =>
+        AllergenNames.All.Select(allergen => new ChipOption(allergen.Value.ToString(), allergen.Label, selected.Contains(allergen.Value)));
+}
+@* What describes a food, whatever the posting. It's saved as a food item, to pick next time. *@
+<div class="grid gap-4 sm:grid-cols-2">
+    <div>
+        <label asp-for="NewItem.Name" class="label"></label>
+        <input asp-for="NewItem.Name" class="input" />
+    </div>
+    <div>
+        <label asp-for="NewItem.Photo" class="label"></label>
+        <input asp-for="NewItem.ImagePath" type="hidden" />
+        <div class="flex items-center gap-3">
+            @* image-input.js shows the picked photo here. *@
+            <img id="food-preview" src="@item.ImageUrl" alt="Photo preview" class="size-10 shrink-0 rounded-sm border object-cover" hidden="@(item.ImageUrl is null)" />
+            <input asp-for="NewItem.Photo" accept="image/jpeg,image/png,image/webp" data-image-preview="food-preview"
+                   class="input file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-3 file:text-sm file:font-medium file:text-secondary-foreground" />
+        </div>
+    </div>
+    <div>
+        <label asp-for="NewItem.CategoryId" class="label"></label>
+        <select asp-for="NewItem.CategoryId" class="input"
+                asp-items="@(new SelectList(Model.Categories, nameof(FoodCategoryResponse.Id), nameof(FoodCategoryResponse.Name)))">
+            <option value="">Choose a category</option>
+        </select>
+    </div>
+    <div>
+        <label asp-for="NewItem.RegularPrice" class="label"></label>
+        <input asp-for="NewItem.RegularPrice" type="number" step="0.01" inputmode="decimal" class="input" />
+    </div>
+    <div class="sm:col-span-2">
+        <partial name="Dashboard/_ChipGroup" model='new ChipGroup("Contains", "NewItem.Allergens", Allergens(item.Allergens))' />
+    </div>
+</div>
+
+@* The optional part stays folded, so a new item is quick to add. *@
+<details class="mt-4">
+    <summary class="cursor-pointer text-sm font-medium text-primary">Optional details</summary>
+    <div class="mt-3 space-y-4">
+        <div>
+            <label asp-for="NewItem.Description" class="label"></label>
+            <textarea asp-for="NewItem.Description" rows="2" class="input"></textarea>
+        </div>
+        <partial name="Dashboard/_ChipGroup" model='new ChipGroup("May contain", "NewItem.MayContain", Allergens(item.MayContain))' />
+        @if (Model.Tags.Count > 0)
+        {
+            <partial name="Dashboard/_ChipGroup" model='new ChipGroup("Tags", "NewItem.TagIds", Model.Tags.Select(tag => new ChipOption(tag.Id, tag.Name, item.TagIds.Contains(tag.Id))))' />
+        }
+    </div>
+</details>

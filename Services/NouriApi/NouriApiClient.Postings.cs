@@ -22,6 +22,14 @@ public sealed partial class NouriApiClient
         return (await response.Content.ReadFromJsonAsync<PostingResponse>(Json, ct))!;
     }
 
+    /// <summary>Replaces what a draft says. The API answers 409 if it isn't a draft anymore, or if the branch is another one.</summary>
+    public async Task<PostingResponse> UpdatePostingAsync(string id, PostingRequest body, CancellationToken ct = default)
+    {
+        using var response = await http.PutAsJsonAsync($"api/postings/{Uri.EscapeDataString(id)}", body, Json, ct);
+        await ThrowIfFailedAsync(response, ct);
+        return (await response.Content.ReadFromJsonAsync<PostingResponse>(Json, ct))!;
+    }
+
     /// <summary>Puts a draft on sale. The API refuses if the restaurant isn't approved, the branch isn't open or the time has passed.</summary>
     public async Task PublishPostingAsync(string id, CancellationToken ct = default)
     {

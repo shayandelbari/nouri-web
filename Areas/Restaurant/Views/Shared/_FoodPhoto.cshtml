@@ -1,0 +1,10 @@
+﻿@model Avatar
+@* Fills the box it's in. Older food items can be without a photo: they show their first letter. *@
+@if (Model.Url is not null)
+{
+    <img src="@Model.Url" alt="" class="size-full object-cover" loading="lazy" />
+}
+else
+{
+    <span class="flex size-full items-center justify-center bg-secondary text-lg font-semibold text-secondary-foreground" aria-hidden="true">@(Model.Name[..1].ToUpperInvariant())</span>
+}
