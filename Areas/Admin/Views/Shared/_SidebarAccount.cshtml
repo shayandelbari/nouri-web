@@ -1,0 +1,12 @@
+﻿@{
+    // Admins have no profile (no name or logo), so the card shows the role and the email.
+    var account = new AccountCard(
+        Name: "Admin",
+        Email: User.Identity?.Name ?? "",
+        AvatarUrl: null,
+        MenuItems:
+        [
+            new("Settings", "settings", Url.Action("Index", "Settings", new { area = "Admin" }))
+        ]);
+}
+<partial name="Dashboard/_AccountCard" model="account" />

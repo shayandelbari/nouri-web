@@ -1,0 +1,22 @@
+﻿@model ReasonDialog
+@*
+    Asks for the reason before rejecting or suspending. Opened by a button with popovertarget="@Model.Id":
+    the browser shows it centered, and Esc or a click outside closes it. No JavaScript needed.
+    A missing reason comes back as a toast (AdminControllerBase.ToastIfInvalid), since the popover is closed by then.
+*@
+<div id="@Model.Id" popover class="dialog" aria-labelledby="@Model.Id-title">
+    <form asp-action="@Model.Action" asp-route-id="@Model.Restaurant.Id" method="post">
+        <input type="hidden" name="status" value="@Model.ReturnStatus" />
+
+        <h2 id="@Model.Id-title" class="text-lg font-semibold wrap-anywhere">@Model.Title</h2>
+        <p class="mt-1 text-sm text-muted-foreground">@Model.Description</p>
+
+        <label for="@Model.Id-reason" class="label mt-4">Reason</label>
+        <textarea id="@Model.Id-reason" name="@nameof(StatusReasonViewModel.Reason)" rows="4" maxlength="500" required class="input"></textarea>
+
+        <div class="mt-4 flex justify-end gap-3">
+            <button type="button" popovertarget="@Model.Id" popovertargetaction="hide" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-destructive">@Model.SubmitLabel</button>
+        </div>
+    </form>
+</div>
