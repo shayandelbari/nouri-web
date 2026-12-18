@@ -106,6 +106,17 @@ public sealed class NotificationsController(NouriApiClient api, ILogger<Notifica
             };
         }
 
+        if (User.IsInRole(nameof(UserRole.Admin)))
+        {
+            return target?.Type switch
+            {
+                // Flagged: the approved restaurants, where it can be suspended.
+                NotificationTargetType.Restaurant => Url.Action("Index", "Restaurants",
+                    new { area = "Admin", status = RestaurantStatus.Approved }),
+                _ => null
+            };
+        }
+
         return null;
     }
 

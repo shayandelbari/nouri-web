@@ -1,0 +1,57 @@
+﻿@model NamedListViewModel
+@{
+    ViewData["Title"] = Model.Text.Title;
+    var noun = Model.Text.Singular.ToLowerInvariant();
+}
+@*
+    The page for restaurant categories, food categories and food tags (NamedListControllerBase).
+    Like the restaurant reasons, errors come back as toasts (AdminControllerBase.ToastIfInvalid), because the page reloads
+    after every action and a popover's field would be closed by then.
+*@
+
+<div class="max-w-2xl">
+    <p class="text-sm text-muted-foreground">@Model.Text.Description</p>
+
+    <form asp-action="Create" method="post" class="mt-4 flex gap-2">
+        <label for="new-name" class="sr-only">New @noun</label>
+        <input id="new-name" name="@nameof(NameViewModel.Name)" class="input" required maxlength="60" placeholder="New @noun" autocomplete="off" />
+        <button type="submit" class="btn btn-primary shrink-0">Add</button>
+    </form>
+
+    @if (Model.Items.Count == 0)
+    {
+        <p class="mt-4 rounded-md border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">No @Model.Text.Plural yet.</p>
+    }
+    else
+    {
+        <ul class="mt-4 divide-y rounded-md border">
+            @foreach (var item in Model.Items)
+            {
+                var dialogId = $"rename-{item.Id}";
+                <li class="flex flex-wrap items-center gap-2 px-4 py-2">
+                    <span class="min-w-0 flex-1 truncate text-sm @(item.Active ? "font-medium" : "text-muted-foreground")">@item.Name</span>
+                    @if (!item.Active)
+                    {
+                        <span class="rounded-xs bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Off</span>
+                    }
+                    <button type="button" popovertarget="@dialogId" class="btn btn-ghost">Rename</button>
+                    <form asp-action="@(item.Active ? "Deactivate" : "Activate")" asp-route-id="@item.Id" method="post">
+                        <button type="submit" class="btn btn-secondary">@(item.Active ? "Turn off" : "Turn on")</button>
+                    </form>
+
+                    <div id="@dialogId" popover class="dialog" aria-labelledby="@dialogId-title">
+                        <form asp-action="Rename" asp-route-id="@item.Id" method="post">
+                            <h2 id="@dialogId-title" class="text-lg font-semibold wrap-anywhere">Rename @item.Name</h2>
+                            <label for="@dialogId-name" class="label mt-4">Name</label>
+                            <input id="@dialogId-name" name="@nameof(NameViewModel.Name)" value="@item.Name" class="input" required maxlength="60" autocomplete="off" />
+                            <div class="mt-4 flex justify-end gap-3">
+                                <button type="button" popovertarget="@dialogId" popovertargetaction="hide" class="btn btn-ghost">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</div>

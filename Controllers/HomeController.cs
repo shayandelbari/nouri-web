@@ -7,12 +7,17 @@ namespace Nouri.Web.Controllers;
 
 public class HomeController : Controller
 {
-    /// <summary>Sign-up and login end here, so this is where restaurants are sent on to their own area.</summary>
+    /// <summary>Sign-up and login end here, so this is where restaurants and admins are sent on to their own area.</summary>
     public IActionResult Index()
     {
         if (User.IsInRole(nameof(UserRole.Restaurant)))
         {
             return RedirectToAction("Index", "Home", new { area = "Restaurant" });
+        }
+
+        if (User.IsInRole(nameof(UserRole.Admin)))
+        {
+            return RedirectToAction("Index", "Home", new { area = "Admin" });
         }
 
         return View();

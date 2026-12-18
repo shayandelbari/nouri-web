@@ -179,6 +179,9 @@
   .btn-ghost {
     @apply text-foreground hover:bg-muted;
   }
+  .btn-destructive {
+    @apply bg-destructive text-destructive-foreground hover:bg-destructive/90;
+  }
 
   /* A bordered box with a hint of brand color at the bottom */
   .card {
@@ -219,6 +222,27 @@
   /* A value that's allowed but looks wrong, like an expiry date after closing. After .input, to win over it */
   .input-warning {
     @apply border-warning focus-visible:outline-warning;
+  }
+
+  /* A centered box over a dimmed page, opened with popovertarget (no JavaScript): <div id="x" popover class="dialog"> */
+  .dialog {
+    @apply m-auto w-[calc(100vw-2rem)] max-w-md rounded-lg border bg-card p-5 text-card-foreground shadow-lg;
+    @apply backdrop:bg-black/50;
+  }
+
+  /* Links that switch between views of one list, like the restaurant statuses: aria-current="page" marks the open one */
+  .tab {
+    @apply inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors;
+    @apply hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+  }
+  .tab[aria-current="page"] {
+    @apply bg-secondary font-medium text-secondary-foreground;
+  }
+  .tab-count {
+    @apply rounded-full bg-muted px-1.5 text-xs font-semibold text-foreground;
+  }
+  .tab[aria-current="page"] .tab-count {
+    @apply bg-card;
   }
 }
 

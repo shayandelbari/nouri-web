@@ -1,0 +1,9 @@
+﻿@model RestaurantResponse
+@*
+    Approve (from Pending) and Reinstate (from Suspended) are the same API call. The hidden status brings the admin
+    back to the tab they were on.
+*@
+<form asp-action="Approve" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" name="status" value="@Model.Status" />
+    <button type="submit" class="btn btn-primary">@(Model.Status == RestaurantStatus.Suspended ? "Reinstate" : "Approve")</button>
+</form>

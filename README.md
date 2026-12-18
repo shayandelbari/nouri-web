@@ -50,12 +50,13 @@ Each role has its own **area**: a folder with its own controllers, views and mod
 | Folder | What's in it |
 | --- | --- |
 | `Areas/Restaurant/` | Everything only restaurants see, under `/Restaurant/...` |
+| `Areas/Admin/` | Everything only admins see, under `/Admin/...` |
 | `Controllers/`, `Views/` | Pages for everyone: login, sign-up, home. `Views/Shared` has the layouts |
 | `Views/Shared/Dashboard/` | The dashboard's components: sidebar link, account card, notification panel, page header |
 | `Models/Api/` | The JSON the Spring API sends and receives |
 | `Services/` | Firebase sign-in, the login cookie and the API client |
 
-Every controller in the Restaurant area inherits from `RestaurantControllerBase`, which is what keeps other roles out. Pages that need a finished profile also have `[RequireProfile]`.
+Every controller in the Restaurant area inherits from `RestaurantControllerBase`, which is what keeps other roles out. Pages that need a finished profile also have `[RequireProfile]`. The Admin area works the same way with `AdminControllerBase`. Admins have no profile, so it has no `[RequireProfile]`. Its three list pages (restaurant categories, food categories, food tags) share `NamedListControllerBase` and `Views/Shared/NamedList.cshtml`.
 
 ## How the Tailwind integration works
 

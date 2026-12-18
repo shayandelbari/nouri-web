@@ -1,0 +1,24 @@
+﻿@{
+    // Highlights the link of the page we're on.
+    bool On(string controller) => ViewContext.RouteData.Values["controller"] as string == controller;
+    string? LinkTo(string controller) => Url.Action("Index", controller, new { area = "Admin" });
+
+    // Add a page here to put it in the sidebar.
+    NavItem[] pages =
+    [
+        new("Dashboard", "home", LinkTo("Home"), On("Home")),
+        new("Restaurants", "store", LinkTo("Restaurants"), On("Restaurants") || On("Reviews")),
+        new("Restaurant categories", "grid", LinkTo("RestaurantCategories"), On("RestaurantCategories")),
+        new("Food categories", "folder", LinkTo("FoodCategories"), On("FoodCategories")),
+        new("Food tags", "tag", LinkTo("FoodTags"), On("FoodTags"))
+    ];
+}
+@foreach (var item in pages)
+{
+    <partial name="Dashboard/_SidebarItem" model="item" />
+}
+
+@* mt-auto pushes it to the bottom, above the account card. *@
+<div class="mt-auto">
+    <partial name="Dashboard/_SidebarItem" model='new NavItem("Settings", "settings", LinkTo("Settings"), On("Settings"))' />
+</div>

@@ -1,0 +1,109 @@
+﻿@model RestaurantReviewsViewModel
+@functions {
+    private static readonly TimeZoneInfo Montreal = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+
+    private static string Date(DateTimeOffset time) =>
+        TimeZoneInfo.ConvertTime(time, Montreal).ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
+}
+@{
+    var name = RestaurantListViewModel.NameOf(Model.Restaurant);
+    ViewData["Title"] = $"Reviews of {name}";
+}
+
+<div class="max-w-3xl">
+    <a asp-controller="Restaurants" asp-action="Index" asp-route-status="@Model.Restaurant.Status"
+       class="text-sm font-medium text-primary hover:underline">← Restaurants</a>
+
+    <section class="mt-3 flex flex-wrap items-center gap-4">
+        <partial name="_Avatar" model="new Avatar(name, Model.Restaurant.Logo?.Url)" />
+        <div class="min-w-0 flex-1">
+            <h2 class="truncate text-lg font-semibold">@name</h2>
+            <p class="text-sm text-muted-foreground">
+                @if (Model.Average is { } average)
+                {
+                    <text>@average.ToString("0.0") out of 5, from @Model.VisibleCount @(Model.VisibleCount == 1 ? "review" : "reviews")</text>
+                }
+                else
+                {
+                    <text>No visible reviews</text>
+                }
+                @if (Model.HiddenCount > 0)
+                {
+                    <text> · @Model.HiddenCount hidden</text>
+                }
+            </p>
+        </div>
+    </section>
+
+    @if (Model.Reviews.Count > 0)
+    {
+        <ul class="mt-4 divide-y rounded-md border">
+            @foreach (var review in Model.Reviews)
+            {
+                var dialogId = $"hide-{review.Id}";
+                var hidden = review.Status == ReviewStatus.Hidden;
+                <li class="flex flex-wrap items-start gap-4 p-4 @(hidden ? "bg-muted/50" : "")">
+                    <div class="min-w-0 flex-1 @(hidden ? "opacity-70" : "")">
+                        <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <partial name="_Stars" model="review.Score" />
+                            @if (review.CreatedAt is { } createdAt)
+                            {
+                                <time datetime="@createdAt.ToString("O")" class="text-xs text-muted-foreground">@Date(createdAt)</time>
+                            }
+                            @if (hidden)
+                            {
+                                <span class="rounded-xs bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Hidden</span>
+                            }
+                        </p>
+                        @if (!string.IsNullOrWhiteSpace(review.Label))
+                        {
+                            <p class="mt-2 font-medium wrap-anywhere">@review.Label</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(review.Description))
+                        {
+                            <p class="mt-1 text-sm wrap-anywhere">@review.Description</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(review.Reply))
+                        {
+                            <div class="mt-3 rounded-sm bg-muted px-3 py-2 text-sm">
+                                <p class="text-xs font-medium text-muted-foreground">Restaurant's reply</p>
+                                <p class="mt-0.5 wrap-anywhere">@review.Reply</p>
+                            </div>
+                        }
+                    </div>
+
+                    @if (hidden)
+                    {
+                        @* Showing it again can be undone, so it doesn't ask first. *@
+                        <form asp-action="Show" asp-route-id="@review.Id" method="post">
+                            <input type="hidden" name="restaurantId" value="@Model.Restaurant.Id" />
+                            <button type="submit" class="btn btn-secondary">Show</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button type="button" popovertarget="@dialogId" class="btn btn-ghost text-destructive">Hide</button>
+
+                        <div id="@dialogId" popover class="dialog" aria-labelledby="@dialogId-title">
+                            <form asp-action="Hide" asp-route-id="@review.Id" method="post">
+                                <input type="hidden" name="restaurantId" value="@Model.Restaurant.Id" />
+                                <h2 id="@dialogId-title" class="text-lg font-semibold">Hide this review?</h2>
+                                <p class="mt-1 text-sm text-muted-foreground">
+                                    Clients and the restaurant won't see it anymore. You'll still see it here, and can show it again.
+                                </p>
+                                <div class="mt-4 flex justify-end gap-3">
+                                    <button type="button" popovertarget="@dialogId" popovertargetaction="hide" class="btn btn-ghost">Cancel</button>
+                                    <button type="submit" class="btn btn-destructive">Hide</button>
+                                </div>
+                            </form>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p class="mt-4 rounded-md border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">Clients haven't reviewed this restaurant yet.</p>
+    }
+</div>

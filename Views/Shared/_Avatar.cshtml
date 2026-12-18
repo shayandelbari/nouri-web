@@ -7,5 +7,5 @@
 }
 else
 {
-    <span class="flex size-8 shrink-0 items-center justify-center rounded-sm bg-secondary text-sm font-semibold text-secondary-foreground" aria-hidden="true">@(Model.Name[..1].ToUpperInvariant())</span>
+    <span class="flex size-8 shrink-0 items-center justify-center rounded-sm bg-secondary text-sm font-semibold text-secondary-foreground" aria-hidden="true">@(Model.Name is { Length: > 0 } name ? name[..1].ToUpperInvariant() : "?")</span>
 }

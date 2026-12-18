@@ -1,0 +1,18 @@
+﻿@model DashboardViewModel
+@{
+    // Null when the API couldn't be reached; the toast already says so.
+    var count = Model.PendingRestaurants;
+    var text = count switch
+    {
+        null => "Couldn't load the restaurants.",
+        0 => "No new restaurants to review.",
+        1 => "A restaurant can't sell on Nouri until you approve it.",
+        _ => "These restaurants can't sell on Nouri until you approve them."
+    };
+}
+<section class="card">
+    <p class="card-description">Restaurants waiting for review</p>
+    <h2 class="mt-1 text-2xl font-semibold @(count > 0 ? "text-primary" : "text-foreground")">@(count?.ToString() ?? "–")</h2>
+    <p class="mt-4 text-sm">@text</p>
+    <a asp-controller="Restaurants" asp-action="Index" class="btn btn-primary mt-4">Review restaurants</a>
+</section>
