@@ -1,0 +1,42 @@
+﻿@model RestaurantResponse?
+@{
+    ViewData["Title"] = Model?.Name ?? "Your restaurant";
+}
+
+@if (Model is null)
+{
+    <h1 class="text-2xl font-bold">Your restaurant</h1>
+    <p class="mt-2 text-muted-foreground">We couldn't load your restaurant. Refresh the page to try again.</p>
+}
+else
+{
+    <div class="flex items-center gap-4">
+        @if (Model.Logo is not null)
+        {
+            <img src="@Model.Logo.Url" alt="" class="size-16 rounded-md border object-cover" />
+        }
+        <h1 class="text-2xl font-bold">@Model.Name</h1>
+    </div>
+
+    <section class="mt-6 max-w-xl rounded-md border bg-card p-5 text-card-foreground">
+        @switch (Model.Status)
+        {
+            case RestaurantStatus.Pending:
+                <h2 class="font-semibold">Waiting for approval</h2>
+                <p class="mt-1 text-sm text-muted-foreground">An admin is reviewing your profile. You can start selling once it's approved.</p>
+                break;
+            case RestaurantStatus.Approved:
+                <h2 class="font-semibold text-primary">Approved</h2>
+                <p class="mt-1 text-sm text-muted-foreground">Your restaurant can sell on Nouri.</p>
+                break;
+            case RestaurantStatus.Rejected:
+                <h2 class="font-semibold text-destructive">Not approved</h2>
+                <p class="mt-1 text-sm text-muted-foreground">Reason: @Model.StatusReason</p>
+                break;
+            case RestaurantStatus.Suspended:
+                <h2 class="font-semibold text-destructive">Suspended</h2>
+                <p class="mt-1 text-sm text-muted-foreground">You can't publish postings for now. Reason: @Model.StatusReason</p>
+                break;
+        }
+    </section>
+}

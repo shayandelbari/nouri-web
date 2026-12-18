@@ -1,0 +1,59 @@
+﻿@model OnboardingViewModel
+@{
+    ViewData["Title"] = "Set up your restaurant";
+}
+
+<div class="mx-auto max-w-md">
+    <h1 class="text-2xl font-bold">Set up your restaurant</h1>
+    <p class="mt-1 text-sm text-muted-foreground">
+        We review every new restaurant before it can sell on Nouri. Customers will see these details.
+    </p>
+
+    @* multipart/form-data: without it, the browser sends only the file's name, not its contents. *@
+    <form asp-action="Onboarding" method="post" enctype="multipart/form-data" class="mt-6 space-y-4">
+        <div>
+            <label asp-for="Name" class="label"></label>
+            <input asp-for="Name" class="input" autocomplete="organization" autofocus />
+            <span asp-validation-for="Name"></span>
+        </div>
+
+        <div>
+            <label asp-for="CategoryId" class="label"></label>
+            <select asp-for="CategoryId" class="input"
+                    asp-items="@(new SelectList(Model.Categories, nameof(RestaurantCategoryResponse.Id), nameof(RestaurantCategoryResponse.Name)))">
+                <option value="">Choose a category</option>
+            </select>
+            <span asp-validation-for="CategoryId"></span>
+        </div>
+
+        <div>
+            <label asp-for="Phone" class="label"></label>
+            <input asp-for="Phone" class="input" autocomplete="tel" />
+            <span asp-validation-for="Phone"></span>
+        </div>
+
+        <div>
+            <label asp-for="Logo" class="label"></label>
+            <input asp-for="LogoPath" type="hidden" />
+            <div class="flex items-center gap-4">
+                @* image-input.js shows the picked image here. *@
+                <img id="logo-preview" alt="Logo preview" class="size-16 shrink-0 rounded-md border object-cover" hidden />
+                <input asp-for="Logo" accept="image/jpeg,image/png,image/webp" data-image-preview="logo-preview"
+                       class="input file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-3 file:py-1 file:text-sm file:font-medium file:text-secondary-foreground" />
+            </div>
+            <p class="mt-1 text-sm text-muted-foreground">
+                @(Model.LogoPath is null
+                    ? "JPG, PNG or WebP, up to 5 MB."
+                    : "Your logo is uploaded. Pick a file only if you want to replace it.")
+            </p>
+            <span asp-validation-for="Logo"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full">Send for review</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/image-input.js" asp-append-version="true"></script>
+}
