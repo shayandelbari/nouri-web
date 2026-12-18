@@ -15,21 +15,12 @@
             "They can't publish postings. Reinstating one lets it sell again.", "No suspended restaurants.")
     ];
     var current = tabs.First(t => t.Status == Model.Status);
+    var tabLinks = tabs.Select(t => new TabItem(
+        t.Label, Url.Action("Index", new { status = t.Status }), t.Status == Model.Status, Model.Counts.GetValueOrDefault(t.Status)));
 }
 
-<nav class="flex flex-wrap gap-1" aria-label="Restaurant status">
-    @foreach (var tab in tabs)
-    {
-        <a asp-action="Index" asp-route-status="@tab.Status" class="tab" aria-current="@(tab.Status == Model.Status ? "page" : null)">
-            @tab.Label
-            @if (Model.Counts.GetValueOrDefault(tab.Status) is > 0 and var count)
-            {
-                <span class="tab-count">@count</span>
-            }
-        </a>
-    }
-</nav>
-<p class="mt-3 text-sm text-muted-foreground">@current.Description</p>
+<partial name="Dashboard/_Tabs" model="tabLinks" />
+<p class="-mt-3 text-sm text-muted-foreground">@current.Description</p>
 
 @if (Model.Restaurants.Count == 0)
 {

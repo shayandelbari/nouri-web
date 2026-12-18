@@ -230,7 +230,7 @@
     @apply backdrop:bg-black/50;
   }
 
-  /* Links that switch between views of one list, like the restaurant statuses: aria-current="page" marks the open one */
+  /* Links that switch between views of one page (Dashboard/_Tabs.cshtml): aria-current="page" marks the open one */
   .tab {
     @apply inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors;
     @apply hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;

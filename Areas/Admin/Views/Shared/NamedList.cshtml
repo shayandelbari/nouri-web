@@ -32,7 +32,7 @@
                     <span class="min-w-0 flex-1 truncate text-sm @(item.Active ? "font-medium" : "text-muted-foreground")">@item.Name</span>
                     @if (!item.Active)
                     {
-                        <span class="rounded-xs bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Off</span>
+                        <partial name="Dashboard/_Badge" model='new Badge("Off", BadgeTone.Neutral)' />
                     }
                     <button type="button" popovertarget="@dialogId" class="btn btn-ghost">Rename</button>
                     <form asp-action="@(item.Active ? "Deactivate" : "Activate")" asp-route-id="@item.Id" method="post">

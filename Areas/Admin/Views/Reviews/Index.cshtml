@@ -1,10 +1,4 @@
 ﻿@model RestaurantReviewsViewModel
-@functions {
-    private static readonly TimeZoneInfo Montreal = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
-
-    private static string Date(DateTimeOffset time) =>
-        TimeZoneInfo.ConvertTime(time, Montreal).ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
-}
 @{
     var name = RestaurantListViewModel.NameOf(Model.Restaurant);
     ViewData["Title"] = $"Reviews of {name}";
@@ -48,11 +42,11 @@
                             <partial name="_Stars" model="review.Score" />
                             @if (review.CreatedAt is { } createdAt)
                             {
-                                <time datetime="@createdAt.ToString("O")" class="text-xs text-muted-foreground">@Date(createdAt)</time>
+                                <time datetime="@createdAt.ToString("O")" class="text-xs text-muted-foreground">@MontrealTime.Day(createdAt)</time>
                             }
                             @if (hidden)
                             {
-                                <span class="rounded-xs bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Hidden</span>
+                                <partial name="Dashboard/_Badge" model='new Badge("Hidden", BadgeTone.Neutral)' />
                             }
                         </p>
                         @if (!string.IsNullOrWhiteSpace(review.Label))

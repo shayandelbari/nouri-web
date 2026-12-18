@@ -1,8 +1,7 @@
-﻿@using Nouri.Web.Models.Notifications
+﻿@using Nouri.Web.Infrastructure
+@using Nouri.Web.Models.Notifications
 @model NotificationListViewModel
 @functions {
-    private static readonly TimeZoneInfo Montreal = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
-
     /// "5 min ago", or the date once it's more than a day old.
     private static string Ago(DateTimeOffset time)
     {
@@ -10,7 +9,7 @@
         if (elapsed.TotalMinutes < 1) return "Just now";
         if (elapsed.TotalHours < 1) return $"{(int)elapsed.TotalMinutes} min ago";
         if (elapsed.TotalDays < 1) return $"{(int)elapsed.TotalHours} h ago";
-        return TimeZoneInfo.ConvertTime(time, Montreal).ToString("MMM d, HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        return MontrealTime.Date(time);
     }
 }
 @* A piece of the bell's panel, loaded by notifications.js: first when it opens, then again for each "Load more". *@

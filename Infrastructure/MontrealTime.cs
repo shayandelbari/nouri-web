@@ -26,4 +26,10 @@ public static class MontrealTime
         var local = FromUtc(moment);
         return local.ToString(local.Date == Now.Date ? "HH:mm" : "ddd HH:mm", CultureInfo.InvariantCulture);
     }
+
+    /// <summary>"Dec 18, 17:00", for moments that can be long ago.</summary>
+    public static string Date(DateTimeOffset moment) => FromUtc(moment).ToString("MMM d, HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>"Dec 18, 2026", when the time doesn't matter.</summary>
+    public static string Day(DateTimeOffset moment) => FromUtc(moment).ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
 }

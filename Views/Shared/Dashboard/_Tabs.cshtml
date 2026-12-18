@@ -1,0 +1,14 @@
+﻿@using Nouri.Web.Models.Dashboard
+@model IEnumerable<TabItem>
+<nav class="mb-6 flex flex-wrap gap-1" aria-label="Sections">
+    @foreach (var tab in Model)
+    {
+        <a href="@tab.Url" class="tab" aria-current="@(tab.IsCurrent ? "page" : null)">
+            @tab.Label
+            @if (tab.Count > 0)
+            {
+                <span class="tab-count">@tab.Count</span>
+            }
+        </a>
+    }
+</nav>
