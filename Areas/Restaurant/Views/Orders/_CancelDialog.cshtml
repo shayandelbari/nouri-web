@@ -1,0 +1,16 @@
+﻿@model OrderResponse
+@* Opened by the header's "Cancel order" button. It asks first, because cancelling can't be undone. *@
+<div id="cancel-order" popover class="dialog" aria-labelledby="cancel-order-title">
+    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+        <h2 id="cancel-order-title" class="text-lg font-semibold">Cancel this order?</h2>
+        <p class="mt-1 text-sm text-muted-foreground">The customer gets a full refund of @Money.Format(Model.Total), and the food goes back in stock. This can't be undone.</p>
+
+        <label for="cancel-reason" class="label mt-4">Reason for the customer</label>
+        <textarea id="cancel-reason" name="reason" rows="3" maxlength="500" required class="input"></textarea>
+
+        <div class="mt-4 flex justify-end gap-3">
+            <button type="button" popovertarget="cancel-order" popovertargetaction="hide" class="btn btn-ghost">Keep order</button>
+            <button type="submit" class="btn btn-destructive">Cancel and refund</button>
+        </div>
+    </form>
+</div>

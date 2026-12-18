@@ -1,0 +1,28 @@
+﻿@model OrderHistoryViewModel
+@{
+    ViewData["Title"] = $"Order history - {Model.Branch.Name}";
+    ViewData["BranchId"] = Model.Branch.Id; // highlights the branch in the sidebar
+}
+
+@if (Model.Orders.Count == 0)
+{
+    <partial name="Dashboard/_EmptyState" model='new EmptyState("store", "No orders yet", "Orders show up here once customers pay for them.", new NavItem("Back to branch", "pin", Url.Action("Details", "Branches", new { id = Model.Branch.Id })))' />
+}
+else
+{
+    <ul class="max-w-3xl divide-y rounded-md border">
+        @foreach (var order in Model.Orders)
+        {
+            <li>
+                <a asp-action="Details" asp-route-id="@order.Id"
+                   class="flex items-center justify-between gap-4 px-4 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+                    <span class="min-w-0">
+                        <span class="block truncate text-sm font-medium">@string.Join(", ", order.Items.Select(item => $"{item.Quantity} × {item.ItemName}"))</span>
+                        <span class="card-description">@MontrealTime.Date(order.PaidAt!.Value), @Money.Format(order.Total)</span>
+                    </span>
+                    <partial name="Dashboard/_Badge" model="order.Status.ToBadge()" />
+                </a>
+            </li>
+        }
+    </ul>
+}

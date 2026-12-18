@@ -1,0 +1,26 @@
+﻿@model OrderResponse
+@{
+    var count = Model.Items.Sum(item => item.Quantity);
+    var items = count == 1 ? "1 item" : $"{count} items";
+}
+@* What to put in the bag, then what the customer paid for it. *@
+<section class="card">
+    <h2 class="card-title">@(Model.Status == OrderStatus.Paid ? $"Hand over {items}" : items)</h2>
+    <ul class="mt-4 space-y-3">
+        @foreach (var item in Model.Items)
+        {
+            <li class="flex items-baseline justify-between gap-4">
+                <span class="flex min-w-0 gap-2">
+                    <span class="shrink-0 font-semibold">@item.Quantity ×</span>
+                    <span class="min-w-0 wrap-anywhere">@item.ItemName</span>
+                </span>
+                <span class="text-sm text-muted-foreground">@Money.Format(item.UnitPrice * item.Quantity)</span>
+            </li>
+        }
+    </ul>
+    <dl class="mt-4 space-y-1 border-t pt-4 text-sm">
+        <div class="flex justify-between gap-4 text-muted-foreground"><dt>Subtotal</dt><dd>@Money.Format(Model.Subtotal)</dd></div>
+        <div class="flex justify-between gap-4 text-muted-foreground"><dt>Taxes</dt><dd>@Money.Format(Model.Gst + Model.Qst)</dd></div>
+        <div class="flex justify-between gap-4 pt-1 font-semibold"><dt>Total</dt><dd>@Money.Format(Model.Total)</dd></div>
+    </dl>
+</section>

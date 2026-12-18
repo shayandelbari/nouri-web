@@ -92,7 +92,7 @@ public sealed class NotificationsController(NouriApiClient api, ILogger<Notifica
 
     /// <summary>
     /// The page a notification opens, or null if that page doesn't exist yet (Open then goes to the dashboard).
-    /// When a page is added, like the restaurant's orders, add its line here.
+    /// When a page is added, like the restaurant's reviews, add its line here.
     /// </summary>
     private string? LinkFor(NotificationTargetResponse? target)
     {
@@ -100,6 +100,7 @@ public sealed class NotificationsController(NouriApiClient api, ILogger<Notifica
         {
             return target?.Type switch
             {
+                NotificationTargetType.Order => Url.Action("Details", "Orders", new { area = "Restaurant", id = target.Id }),
                 // Approved, rejected, suspended: the dashboard shows the status and the reason.
                 NotificationTargetType.Restaurant => Url.Action("Index", "Home", new { area = "Restaurant" }),
                 _ => null

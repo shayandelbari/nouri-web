@@ -1,0 +1,14 @@
+﻿@model OrderResponse
+@* The one thing to do on this page, so it's first and the biggest: until when, and the customer's code. *@
+<section class="flex flex-wrap items-center justify-between gap-x-10 gap-y-5 rounded-md border border-primary/30 bg-secondary p-5 text-secondary-foreground">
+    @if (Model.PickupEnd is { } end)
+    {
+        <div>
+            <p class="text-sm">Pickup until</p>
+            <p class="text-3xl font-semibold">@MontrealTime.Describe(end)</p>
+            @* pickup-countdown.js writes the minutes left here. *@
+            <p class="min-h-5 text-sm font-medium" data-pickup-end="@end.ToString("O")"></p>
+        </div>
+    }
+    <partial name="_PickupForm" model="new PickupFormViewModel(Model, FromBranch: false)" />
+</section>

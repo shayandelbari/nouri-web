@@ -1,0 +1,22 @@
+﻿@model OrderResponse
+@* What happened to the order so far (OrderTimeline.cs). A hollow dot is a step that's still to come. *@
+<section class="md:py-5">
+    <h2 class="card-title">Activity</h2>
+    <ol class="mt-4 ml-1.5 space-y-5 border-l">
+        @foreach (var step in Model.Timeline())
+        {
+            <li class="relative pl-5 text-sm">
+                <span class="absolute top-1 -left-1.5 size-3 rounded-full border-2 border-primary @(step.Done ? "bg-primary" : "bg-card")" aria-hidden="true"></span>
+                <p class="@(step.Done ? "font-medium" : "text-muted-foreground")">@step.Title</p>
+                @if (step.Detail is not null)
+                {
+                    <p class="text-muted-foreground">@step.Detail</p>
+                }
+            </li>
+        }
+    </ol>
+    @if (!string.IsNullOrWhiteSpace(Model.CancellationReason))
+    {
+        <p class="mt-5 text-sm wrap-anywhere"><span class="font-medium">Reason:</span> @Model.CancellationReason</p>
+    }
+</section>

@@ -26,6 +26,13 @@ public sealed class CurrentRestaurant(NouriApiClient api)
     public Task<IReadOnlyList<BranchResponse>> LoadBranchesAsync(CancellationToken ct = default) =>
         branches ??= api.GetMyBranchesAsync(ct);
 
+    /// <summary>
+    /// All of the restaurant's paid orders, finished ones included. Unpaid ones are left out: the customer is still
+    /// paying, or never did, so there's nothing to prepare.
+    /// </summary>
+    public async Task<IReadOnlyList<OrderResponse>> LoadOrdersAsync(CancellationToken ct = default) =>
+        (await api.GetMyOrdersAsync(ct)).Where(order => order.PaidAt is not null).ToList();
+
     /// <summary>All of the restaurant's postings, ready to show in a list, the ones ending soonest first.</summary>
     public async Task<IReadOnlyList<PostingCardViewModel>> LoadPostingsAsync(CancellationToken ct = default)
     {

@@ -1,0 +1,18 @@
+﻿@model OrderResponse
+@* What to hand over and until when. The page using it adds the box around it: a link on the dashboard, a card with the code form on a branch's page. *@
+<span class="flex flex-col gap-1">
+    @foreach (var item in Model.Items)
+    {
+        <span class="flex gap-2 font-semibold">
+            <span class="shrink-0">@item.Quantity ×</span>
+            <span class="min-w-0 wrap-anywhere">@item.ItemName</span>
+        </span>
+    }
+    <span class="card-description">
+        @if (Model.PickupEnd is { } end)
+        {
+            <text>Pickup until <span class="font-medium text-foreground">@MontrealTime.Describe(end)</span>, </text>
+        }
+        paid @Money.Format(Model.Total)
+    </span>
+</span>

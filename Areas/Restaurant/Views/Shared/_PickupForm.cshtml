@@ -1,0 +1,21 @@
+﻿@model PickupFormViewModel
+@{
+    var order = Model.Order;
+    var fieldId = $"code-{order.Id}"; // a page can have several of these forms
+    var size = Model.FromBranch ? "w-32 tracking-widest" : "h-12 w-44 text-center text-2xl tracking-widest"; // bigger on the order's own page
+}
+@*
+    The data-val attributes are what asp-for would write from a view model's [Required] and [RegularExpression].
+    Written by hand because this form has one field. The page using it adds _ValidationScriptsPartial.
+*@
+<form asp-controller="Orders" asp-action="ConfirmPickup" asp-route-id="@order.Id" method="post">
+    <input type="hidden" name="branchId" value="@order.BranchId" />
+    <input type="hidden" name="fromBranch" value="@(Model.FromBranch ? "true" : "false")" />
+    <label for="@fieldId" class="label">Ask the customer for their code</label>
+    <div class="flex flex-wrap gap-2">
+        <input id="@fieldId" name="code" class="input @size" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"
+               data-val="true" data-val-required="Enter the customer's pickup code."
+               data-val-regex="The pickup code has 6 digits." data-val-regex-pattern="[0-9]{6}" />
+        <button type="submit" class="btn btn-primary">Confirm pickup</button>
+    </div>
+</form>

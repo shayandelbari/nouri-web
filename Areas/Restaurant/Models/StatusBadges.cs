@@ -20,4 +20,14 @@ public static class StatusBadges
         BranchStatus.TemporarilyClosed => new Badge("Paused", BadgeTone.Warning),
         _ => new Badge("Closed", BadgeTone.Neutral)
     };
+
+    public static Badge ToBadge(this OrderStatus status) => status switch
+    {
+        OrderStatus.Paid => new Badge("Waiting for pickup", BadgeTone.Warning),
+        OrderStatus.PickedUp => new Badge("Picked up", BadgeTone.Positive),
+        OrderStatus.Cancelled => new Badge("Cancelled", BadgeTone.Negative),
+        OrderStatus.Refunded => new Badge("Refunded", BadgeTone.Negative),
+        OrderStatus.NoShow => new Badge("Not picked up", BadgeTone.Neutral),
+        _ => new Badge("Not paid", BadgeTone.Neutral)
+    };
 }

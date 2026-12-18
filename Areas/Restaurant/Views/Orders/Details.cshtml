@@ -1,0 +1,31 @@
+﻿@model OrderResponse
+@{
+    var waiting = Model.Status == OrderStatus.Paid;
+
+    ViewData["Title"] = "Order";
+    ViewData["Back"] = new NavItem(Model.BranchName ?? "Branch", null, Url.Action("Details", "Branches", new { id = Model.BranchId }));
+    ViewData["Badge"] = Model.Status.ToBadge();
+    ViewData["DialogButton"] = waiting ? new DialogButton("Cancel order", "cancel-order") : null;
+    ViewData["BranchId"] = Model.BranchId; // highlights the branch in the sidebar
+}
+
+<div class="max-w-4xl space-y-6">
+    @if (waiting)
+    {
+        <partial name="_PickupCard" />
+    }
+    <div class="grid items-start gap-6 md:grid-cols-2">
+        <partial name="_ItemsCard" />
+        <partial name="_Timeline" />
+    </div>
+</div>
+
+@if (waiting)
+{
+    <partial name="_CancelDialog" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/pickup-countdown.js" asp-append-version="true"></script>
+}
