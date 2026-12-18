@@ -18,7 +18,7 @@
         <partial name="_ProfileFields" />
 
         <div class="flex gap-3">
-            <button type="submit" class="btn btn-primary">@(rejected ? "Send for review again" : "Save changes")</button>
+            <button type="submit" class="btn btn-primary">@(rejected ? "Resubmit for review" : "Save changes")</button>
             <a asp-controller="Home" asp-action="Index" class="btn btn-ghost">Cancel</a>
         </div>
     </form>

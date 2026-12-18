@@ -11,7 +11,7 @@ public static class StatusBadges
         RestaurantStatus.Approved => new Badge("Approved", BadgeTone.Positive),
         RestaurantStatus.Rejected => new Badge("Not approved", BadgeTone.Negative),
         RestaurantStatus.Suspended => new Badge("Suspended", BadgeTone.Negative),
-        _ => new Badge("Waiting for approval", BadgeTone.Neutral)
+        _ => new Badge("Pending approval", BadgeTone.Neutral)
     };
 
     public static Badge ToBadge(this BranchStatus status) => status switch
