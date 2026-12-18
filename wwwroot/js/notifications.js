@@ -1,5 +1,6 @@
 /*
-  The bell in the account card (Views/Shared/Dashboard): the unread badge, the panel's list, and a toast when something new arrives.
+  The bell in the account card (Views/Shared/Dashboard): the unread badge, the panel's list, and when something new arrives,
+  a toast and a reload, so the page shows it too (a new order, a changed status).
 
   The browser can't be told about a new notification, so it asks every 30 seconds ("polling").
   NotificationsController answers; the token for the Spring API never reaches the browser.
@@ -10,6 +11,7 @@
 
     const POLL_MS = 30_000;
     const SEEN_KEY = "notifications-seen"; // when the newest notification this tab already knows about was created
+    const PENDING_KEY = "notifications-pending"; // toasts to show after a reload
 
     const list = panel.querySelector("[data-notifications-list]");
     const badges = document.querySelectorAll("[data-notifications-badge]");
@@ -69,11 +71,48 @@
         // The first time in this tab, everything is "new": the badge is enough.
         if (stored === null || fresh.length === 0) return;
 
-        // Newest first from the server; shown oldest first, so the newest ends up in front.
-        for (const { createdAt, duration, ...options } of fresh.reverse()) {
+        if (canReload()) {
+            // The toasts would disappear with the page, so the reloaded one shows them.
+            sessionStorage.setItem(PENDING_KEY, JSON.stringify(fresh));
+            location.reload();
+            return;
+        }
+
+        showToasts(fresh);
+        if (panel.matches(":popover-open")) loadList();
+    }
+
+    /** Newest first from the server; shown oldest first, so the newest ends up in front. */
+    function showToasts(items) {
+        for (const { createdAt, duration, ...options } of items.reverse()) {
             toast.show({ ...options, duration: duration ?? undefined });
         }
-        if (panel.matches(":popover-open")) loadList();
+    }
+
+    function showPendingToasts() {
+        const pending = sessionStorage.getItem(PENDING_KEY);
+        if (pending === null) return;
+        sessionStorage.removeItem(PENDING_KEY);
+        showToasts(JSON.parse(pending));
+    }
+
+    /** Not while the user is in the middle of something a reload would throw away. They still get the toast. */
+    function canReload() {
+        return document.body.dataset.canReload === "true"
+            && !document.querySelector(":popover-open, main details[open]")
+            && ![...document.querySelectorAll("main input, main textarea, main select")].some(isChanged);
+    }
+
+    /** Whether a field has something else in it than when the page loaded. */
+    function isChanged(field) {
+        if (field.type === "hidden") return false;
+        if (field.type === "checkbox" || field.type === "radio") return field.checked !== field.defaultChecked;
+        if (field.type === "file") return field.files.length > 0;
+        if (field.tagName === "SELECT") {
+            const initial = Math.max(0, [...field.options].findIndex((option) => option.defaultSelected));
+            return field.selectedIndex !== initial;
+        }
+        return field.value !== field.defaultValue;
     }
 
     // ---------- Panel ----------
@@ -120,5 +159,6 @@
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden) poll();
     });
+    showPendingToasts();
     poll();
 })();

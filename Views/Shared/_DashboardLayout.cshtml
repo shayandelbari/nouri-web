@@ -16,8 +16,10 @@
 <head>
     <partial name="_Head" />
 </head>
+@* data-can-reload: notifications.js may reload the page. Not after a POST: the browser would ask to send the form again. *@
 @* data-state: expanded or collapsed (larger screens). data-mobile: open or closed (phones). sidebar.js changes both. *@
-<body class="group/sidebar flex min-h-dvh" data-state="@(collapsed ? "collapsed" : "expanded")" data-mobile="closed">
+<body class="group/sidebar flex min-h-dvh" data-state="@(collapsed ? "collapsed" : "expanded")" data-mobile="closed"
+      data-can-reload="@(HttpMethods.IsGet(Context.Request.Method) ? "true" : "false")">
     <aside id="sidebar" class="sidebar" aria-label="Sidebar">
         <partial name="Dashboard/_Brand" />
         <nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto" aria-label="Main">
