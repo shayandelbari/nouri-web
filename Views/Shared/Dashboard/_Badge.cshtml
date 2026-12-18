@@ -1,0 +1,13 @@
+﻿@using Nouri.Web.Models.Dashboard
+@model Badge
+@{
+    // Written in full so Tailwind can see them.
+    var color = Model.Tone switch
+    {
+        BadgeTone.Positive => "bg-secondary text-secondary-foreground",
+        BadgeTone.Warning => "bg-warning text-warning-foreground",
+        BadgeTone.Negative => "bg-destructive text-destructive-foreground",
+        _ => "bg-muted text-muted-foreground"
+    };
+}
+<span class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium @color">@Model.Text</span>

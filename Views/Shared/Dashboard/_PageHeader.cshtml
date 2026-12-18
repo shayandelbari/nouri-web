@@ -1,4 +1,8 @@
-﻿@* The bar above every dashboard page: the sidebar button and the page's title (ViewData["Title"]). Not a menu. *@
+﻿@using Nouri.Web.Models.Dashboard
+@*
+    The bar above every dashboard page: the sidebar button, the page's title (ViewData["Title"]) and, in the
+    right corner, an optional status (ViewData["Badge"]). Not a menu.
+*@
 <header class="flex h-12 shrink-0 items-center gap-2 border-b px-4 md:px-6">
     <button type="button" data-sidebar-toggle class="sidebar-icon-button relative -ml-1.5" aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl/⌘ B)"
             aria-controls="sidebar" aria-expanded="true">
@@ -8,4 +12,8 @@
     </button>
     <span class="h-4 w-px bg-border" aria-hidden="true"></span>
     <h1 class="ml-1 truncate font-medium">@ViewData["Title"]</h1>
+    @if (ViewData["Badge"] is Badge badge)
+    {
+        <div class="ml-auto"><partial name="Dashboard/_Badge" model="badge" /></div>
+    }
 </header>

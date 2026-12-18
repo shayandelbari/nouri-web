@@ -1,0 +1,8 @@
+﻿@using Nouri.Web.Models.Dashboard
+@model EmptyState
+<section class="flex flex-col items-center rounded-md border border-dashed px-4 py-16 text-center">
+    <span class="flex size-10 items-center justify-center rounded-sm bg-secondary text-secondary-foreground"><partial name="_Icon" model="Model.Icon" /></span>
+    <h2 class="card-title mt-4">@Model.Title</h2>
+    <p class="card-description mt-1 max-w-sm">@Model.Text</p>
+    <a href="@Model.Action.Url" class="btn btn-primary mt-6"><partial name="_Icon" model="Model.Action.Icon" />@Model.Action.Label</a>
+</section>
