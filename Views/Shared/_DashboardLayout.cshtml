@@ -28,6 +28,10 @@
         </nav>
 
         <div class="border-t p-2">
+            <button type="button" popovertarget="notifications-panel" class="sidebar-link mb-1 w-full" title="Notifications">
+                <partial name="_NotificationBell" />
+                <span class="sidebar-label">Notifications</span>
+            </button>
             <p class="sidebar-label truncate px-2.5 pb-1 text-xs text-muted-foreground">@User.Identity?.Name</p>
             @* Logout is a POST form (with an anti-forgery token), not a link. *@
             <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
@@ -49,6 +53,9 @@
                 <partial name="_Icon" model='"sidebar"' />
             </button>
             <span class="font-semibold text-primary">Nouri</span>
+            <button type="button" popovertarget="notifications-panel" class="sidebar-icon-button ml-auto" aria-label="Notifications">
+                <partial name="_NotificationBell" />
+            </button>
         </div>
 
         <main role="main" class="w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">
@@ -56,9 +63,11 @@
         </main>
     </div>
 
+    <partial name="_Notifications" />
     <partial name="_Toasts" />
     <partial name="_Scripts" />
     <script src="~/js/sidebar.js" asp-append-version="true"></script>
+    <script src="~/js/notifications.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,50 @@
+﻿@using Nouri.Web.Models.Notifications
+@model NotificationListViewModel
+@functions {
+    private static readonly TimeZoneInfo Montreal = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+
+    /// "5 min ago", or the date once it's more than a day old.
+    private static string Ago(DateTimeOffset time)
+    {
+        var elapsed = DateTimeOffset.UtcNow - time;
+        if (elapsed.TotalMinutes < 1) return "Just now";
+        if (elapsed.TotalHours < 1) return $"{(int)elapsed.TotalMinutes} min ago";
+        if (elapsed.TotalDays < 1) return $"{(int)elapsed.TotalHours} h ago";
+        return TimeZoneInfo.ConvertTime(time, Montreal).ToString("MMM d, HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    }
+}
+@* A piece of the bell's panel, loaded by notifications.js: first when it opens, then again for each "Load more". *@
+@if (Model.IsFirstPage && Model.Items.Count == 0)
+{
+    <p class="px-4 py-10 text-center text-sm text-muted-foreground">No notifications yet.</p>
+}
+@foreach (var item in Model.Items)
+{
+    @* A small form per notification: opening one marks it as read, so it's a POST and not a link. *@
+    <form asp-area="" asp-controller="Notifications" asp-action="Open" asp-route-id="@item.Id" method="post">
+        @if (item.Target is { } target)
+        {
+            <input type="hidden" name="targetType" value="@target.Type" />
+            <input type="hidden" name="targetId" value="@target.Id" />
+        }
+        <button type="submit" class="flex w-full cursor-pointer items-start gap-3 border-b px-4 py-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+            <span class="mt-1.5 size-2 shrink-0 rounded-full @(item.Read ? "bg-transparent" : "bg-primary")" aria-hidden="true"></span>
+            <span class="min-w-0 flex-1">
+                <span class="block text-sm @(item.Read ? "" : "font-semibold")">
+                    @item.Title
+                    @if (!item.Read)
+                    {
+                        <span class="sr-only">(unread)</span>
+                    }
+                </span>
+                <span class="mt-0.5 block text-sm wrap-anywhere text-muted-foreground">@item.Body</span>
+                <time datetime="@item.CreatedAt.ToString("O")" class="mt-1 block text-xs text-muted-foreground">@Ago(item.CreatedAt)</time>
+            </span>
+        </button>
+    </form>
+}
+@if (Model.NextBefore is { } next)
+{
+    <button type="button" data-load-more="@Url.Action("List", "Notifications", new { area = "", before = next.UtcDateTime.ToString("O") })"
+            class="w-full cursor-pointer px-4 py-3 text-sm font-medium text-primary hover:underline">Load more</button>
+}

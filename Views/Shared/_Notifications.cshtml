@@ -1,0 +1,16 @@
+﻿@*
+    The panel the bell opens. "popover" is built into the browser: a button with popovertarget="notifications-panel"
+    opens it above everything else, and Esc or a click outside closes it. notifications.js fills in the list.
+*@
+<div id="notifications-panel" popover aria-label="Notifications"
+     data-poll-url="@Url.Action("Poll", "Notifications", new { area = "" })"
+     data-list-url="@Url.Action("List", "Notifications", new { area = "" })"
+     class="fixed inset-auto top-16 right-4 left-4 m-0 w-auto overflow-hidden rounded-md border bg-card p-0 text-card-foreground shadow-lg md:top-auto md:right-auto md:bottom-4 md:left-66 md:w-96 md:group-data-[state=collapsed]/sidebar:left-17">
+    <div class="flex items-center justify-between gap-2 border-b px-4 py-3">
+        <h2 class="text-sm font-semibold">Notifications</h2>
+        <form data-mark-all-read asp-area="" asp-controller="Notifications" asp-action="MarkAllRead" method="post">
+            <button type="submit" class="cursor-pointer text-xs font-medium text-primary hover:underline">Mark all as read</button>
+        </form>
+    </div>
+    <div data-notifications-list class="max-h-[60dvh] overflow-y-auto"></div>
+</div>
