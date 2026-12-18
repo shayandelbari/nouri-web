@@ -1,7 +1,7 @@
 namespace Nouri.Web.Models.Dashboard;
 
 /// <summary>
-/// A small status label. Pages can also show one in the header's top right corner: ViewData["Badge"] = new Badge(...).
+/// A small status label. Pages can also show one in the header, after the title: ViewData["Badge"] = new Badge(...).
 /// </summary>
 public sealed record Badge(string Text, BadgeTone Tone);
 

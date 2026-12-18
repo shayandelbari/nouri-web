@@ -1,7 +1,10 @@
 ﻿@using Nouri.Web.Models.Dashboard
 @*
-    The bar above every dashboard page: the sidebar button, the page's title (ViewData["Title"]) and, in the
-    right corner, an optional status (ViewData["Badge"]). Not a menu.
+    The bar above every dashboard page: the sidebar button and the page's title (ViewData["Title"]). Not a menu.
+    A page can add, also through ViewData:
+      "Back"          a NavItem: the page this one belongs to, as a link before the title
+      "Badge"         a Badge: a status, after the title
+      "DialogButton"  a DialogButton: opens a popup, in the right corner
 *@
 <header class="flex h-12 shrink-0 items-center gap-2 border-b px-4 md:px-6">
     <button type="button" data-sidebar-toggle class="sidebar-icon-button relative -ml-1.5" aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl/⌘ B)"
@@ -11,9 +14,20 @@
         <span class="md:hidden"><partial name="Dashboard/_NotificationBadge" /></span>
     </button>
     <span class="h-4 w-px bg-border" aria-hidden="true"></span>
-    <h1 class="ml-1 truncate font-medium">@ViewData["Title"]</h1>
+    @if (ViewData["Back"] is NavItem back)
+    {
+        <a href="@back.Url" class="ml-1 min-w-0 truncate text-sm text-muted-foreground hover:text-foreground hover:underline">@back.Label</a>
+        <span class="text-muted-foreground" aria-hidden="true">/</span>
+    }
+    <h1 class="truncate font-medium @(ViewData["Back"] is null ? "ml-1 min-w-0" : "shrink-0")">@ViewData["Title"]</h1>
     @if (ViewData["Badge"] is Badge badge)
     {
-        <div class="ml-auto"><partial name="Dashboard/_Badge" model="badge" /></div>
+        @* On phones there's no room for both the status and the button. *@
+        <span class="inline-flex shrink-0 @(ViewData["DialogButton"] is null ? "" : "max-sm:hidden")"><partial name="Dashboard/_Badge" model="badge" /></span>
+    }
+    @if (ViewData["DialogButton"] is DialogButton button)
+    {
+        <button type="button" popovertarget="@button.DialogId"
+                class="ml-auto shrink-0 cursor-pointer rounded-sm px-2 py-1 text-sm font-medium text-destructive hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">@button.Label</button>
     }
 </header>
