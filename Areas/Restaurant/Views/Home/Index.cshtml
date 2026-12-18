@@ -1,8 +1,29 @@
-﻿@model RestaurantResponse
+﻿@model DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
+    ViewData["Badge"] = Model.Restaurant.Status.ToBadge();
 }
 
-<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-    <partial name="_StatusCard" />
-</div>
+<partial name="_StatusNotice" model="Model.Restaurant" />
+
+@if (Model.Branches is null)
+{
+    <p class="text-muted-foreground">We couldn't load your branches. Refresh the page to try again.</p>
+}
+else if (Model.Branches.Count == 0)
+{
+    <partial name="Dashboard/_EmptyState" model='new EmptyState("pin", "No branches yet", "Add the first place where customers can pick up their food.", new NavItem("Add branch", "plus", Url.Action("Create", "Branches")))' />
+}
+else
+{
+    <div class="mb-4 flex items-center justify-between gap-4">
+        <h2 class="card-title">Your branches</h2>
+        <a asp-controller="Branches" asp-action="Create" class="btn btn-primary"><partial name="_Icon" model='"plus"' />Add branch</a>
+    </div>
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        @foreach (var branch in Model.Branches)
+        {
+            <partial name="_BranchCard" model="branch" />
+        }
+    </div>
+}

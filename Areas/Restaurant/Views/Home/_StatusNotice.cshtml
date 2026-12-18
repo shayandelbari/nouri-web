@@ -1,0 +1,21 @@
+﻿@model RestaurantResponse
+@* What the owner should know or do, when the restaurant can't sell yet. Nothing shows once it's approved. *@
+@{
+    var text = Model.Status switch
+    {
+        RestaurantStatus.Pending => "An admin is reviewing your profile. You can add branches now, and start selling once it's approved.",
+        RestaurantStatus.Rejected => $"Your restaurant wasn't approved. Reason: {Model.StatusReason}",
+        RestaurantStatus.Suspended => $"You can't publish postings for now. Reason: {Model.StatusReason}",
+        _ => null
+    };
+}
+@if (text is not null)
+{
+    <section class="card mb-6 flex flex-wrap items-center justify-between gap-4">
+        <p class="min-w-0 text-sm wrap-anywhere">@text</p>
+        @if (Model.Status == RestaurantStatus.Rejected)
+        {
+            <a asp-controller="Profile" asp-action="Edit" class="btn btn-primary">Fix and resubmit</a>
+        }
+    </section>
+}
