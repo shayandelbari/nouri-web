@@ -20,7 +20,7 @@
 
   <!-- Every file Tailwind reads. If none changed since the last build, the Tailwind step is skipped. -->
   <ItemGroup>
-    <TailwindInput Include="Styles/**/*.css;Views/**/*.cshtml;wwwroot/js/**/*.js" />
+    <TailwindInput Include="Styles/**/*.css;Views/**/*.cshtml;Areas/**/*.cshtml;wwwroot/js/**/*.js" />
   </ItemGroup>
 
   <PropertyGroup>

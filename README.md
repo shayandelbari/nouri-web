@@ -43,6 +43,19 @@ dotnet publish -c Release   # minified CSS; package.json and node_modules stay o
 dotnet clean                # also deletes the generated CSS
 ```
 
+## Project structure
+
+Each role has its own **area**: a folder with its own controllers, views and models. Code both roles use stays outside.
+
+| Folder | What's in it |
+| --- | --- |
+| `Areas/Restaurant/` | Everything only restaurants see, under `/Restaurant/...` |
+| `Controllers/`, `Views/` | Pages for everyone: login, sign-up, home. `Views/Shared` has the layouts |
+| `Models/Api/` | The JSON the Spring API sends and receives |
+| `Services/` | Firebase sign-in, the login cookie and the API client |
+
+Every controller in the Restaurant area inherits from `RestaurantControllerBase`, which is what keeps other roles out. Pages that need a finished profile also have `[RequireProfile]`.
+
 ## How the Tailwind integration works
 
 | Piece | Where | What it does |

@@ -1,44 +1,23 @@
 using System.Net;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Nouri.Web.Areas.Restaurant.Filters;
+using Nouri.Web.Areas.Restaurant.Models;
+using Nouri.Web.Areas.Restaurant.Services;
 using Nouri.Web.Infrastructure;
 using Nouri.Web.Models;
 using Nouri.Web.Models.Api;
-using Nouri.Web.Models.Restaurant;
 using Nouri.Web.Services.NouriApi;
 
-namespace Nouri.Web.Controllers;
+namespace Nouri.Web.Areas.Restaurant.Controllers;
 
-/// <summary>The signed-in restaurant's home page, onboarding and profile. Other roles are sent to Access denied.</summary>
-[Authorize(Roles = nameof(UserRole.Restaurant))]
-[ModelErrorsAsToasts]
-public sealed class RestaurantController(
+/// <summary>Creates the restaurant's profile (onboarding) and edits it. Both pages share the same form fields.</summary>
+public sealed class ProfileController(
     NouriApiClient api,
-    ILogger<RestaurantController> logger) : Controller
+    CurrentRestaurant current,
+    ILogger<ProfileController> logger) : RestaurantControllerBase(logger)
 {
     /// <summary>The API's own limit (StorageService.MAX_IMAGE_BYTES). Checked here too, to skip a pointless upload.</summary>
     private const long MaxLogoBytes = 5 * 1024 * 1024;
-
-    /// <summary>The restaurant's home page. Sends restaurants without a profile to onboarding.</summary>
-    [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken ct)
-    {
-        RestaurantResponse? restaurant = null;
-        try
-        {
-            restaurant = await api.GetMyRestaurantAsync(ct);
-            if (restaurant is null)
-            {
-                return RedirectToAction(nameof(Onboarding));
-            }
-        }
-        catch (Exception ex) when (IsExpected(ex))
-        {
-            AddError(ex, "loading the restaurant");
-        }
-
-        return View(restaurant); // null only when the API failed; the view says so
-    }
 
     // ---------- Onboarding ----------
 
@@ -47,9 +26,9 @@ public sealed class RestaurantController(
     {
         try
         {
-            if (await api.GetMyRestaurantAsync(ct) is not null)
+            if (await current.LoadAsync(ct) is not null)
             {
-                return RedirectToAction(nameof(Index)); // already done
+                return RedirectToDashboard(); // already done
             }
         }
         catch (Exception ex) when (IsExpected(ex))
@@ -84,7 +63,7 @@ public sealed class RestaurantController(
             // deactivated. Only the first one means onboarding is done.
             if (ex is NouriApiException { StatusCode: HttpStatusCode.Conflict } && await HasProfileAsync(ct))
             {
-                return RedirectToAction(nameof(Index));
+                return RedirectToDashboard();
             }
 
             AddError(ex, "onboarding");
@@ -92,41 +71,30 @@ public sealed class RestaurantController(
         }
 
         TempData.AddToast(ToastVariant.Success, "An admin will review it before you can start selling.", title: "Profile sent");
-        return RedirectToAction(nameof(Index));
+        return RedirectToDashboard();
     }
 
     // ---------- Edit profile ----------
 
     /// <summary>The same form, filled in with the saved profile. Rejected restaurants use it to fix what the admin pointed out.</summary>
     [HttpGet]
-    public async Task<IActionResult> EditProfile(CancellationToken ct)
+    [RequireProfile]
+    public async Task<IActionResult> Edit(CancellationToken ct)
     {
-        try
+        var saved = current.Profile!; // [RequireProfile] loaded it
+        return await EditFormAsync(new ProfileViewModel
         {
-            var restaurant = await api.GetMyRestaurantAsync(ct);
-            if (restaurant is null)
-            {
-                return RedirectToAction(nameof(Onboarding));
-            }
-
-            return await EditFormAsync(new ProfileViewModel
-            {
-                Name = restaurant.Name,
-                Phone = restaurant.Phone,
-                CategoryId = restaurant.CategoryId,
-                LogoPath = restaurant.Logo?.StoragePath
-            }, restaurant, ct);
-        }
-        catch (Exception ex) when (IsExpected(ex))
-        {
-            AddError(ex, "loading the profile");
-            return View(nameof(Index)); // without a model, it says the restaurant couldn't be loaded
-        }
+            Name = saved.Name,
+            Phone = saved.Phone,
+            CategoryId = saved.CategoryId,
+            LogoPath = saved.Logo?.StoragePath
+        }, ct);
     }
 
     /// <summary>PUT /api/restaurants/me. The API moves a Rejected restaurant back to Pending, so saving is also resubmitting.</summary>
     [HttpPost]
-    public async Task<IActionResult> EditProfile(ProfileViewModel model, CancellationToken ct)
+    [RequireProfile]
+    public async Task<IActionResult> Edit(ProfileViewModel model, CancellationToken ct)
     {
         ValidateLogo(model);
         if (ModelState.IsValid && await TryUploadLogoAsync(model, ct))
@@ -140,7 +108,7 @@ public sealed class RestaurantController(
                         ? "An admin will review it before you can start selling."
                         : "Your changes were saved.",
                     title: "Profile updated");
-                return RedirectToAction(nameof(Index));
+                return RedirectToDashboard();
             }
             catch (Exception ex) when (IsExpected(ex))
             {
@@ -149,20 +117,12 @@ public sealed class RestaurantController(
         }
 
         // Something was refused: show the form again with what the user typed.
-        RestaurantResponse? restaurant = null;
-        try
-        {
-            restaurant = await api.GetMyRestaurantAsync(ct);
-        }
-        catch (Exception ex) when (IsExpected(ex))
-        {
-            AddError(ex, "loading the profile");
-        }
-
-        return await EditFormAsync(model, restaurant, ct);
+        return await EditFormAsync(model, ct);
     }
 
     // ---------- Helpers ----------
+
+    private RedirectToActionResult RedirectToDashboard() => RedirectToAction("Index", "Home");
 
     private static RestaurantRequest ToRequest(ProfileViewModel model) =>
         new(model.Name, model.Phone, model.LogoPath!, model.CategoryId);
@@ -218,16 +178,16 @@ public sealed class RestaurantController(
         return View(nameof(Onboarding), model);
     }
 
-    private async Task<IActionResult> EditFormAsync(ProfileViewModel model, RestaurantResponse? saved, CancellationToken ct)
+    private async Task<IActionResult> EditFormAsync(ProfileViewModel model, CancellationToken ct)
     {
-        model.Saved = saved;
-        if (saved?.Logo is { } logo && logo.StoragePath == model.LogoPath)
+        model.Saved = current.Profile;
+        if (model.Saved?.Logo is { } logo && logo.StoragePath == model.LogoPath)
         {
             model.LogoUrl = logo.Url;
         }
 
         await LoadCategoriesAsync(model, ct);
-        return View(nameof(EditProfile), model);
+        return View(nameof(Edit), model);
     }
 
     /// <summary>Fills in the category dropdown.</summary>
@@ -247,22 +207,11 @@ public sealed class RestaurantController(
     {
         try
         {
-            return await api.GetMyRestaurantAsync(ct) is not null;
+            return await current.LoadAsync(ct) is not null;
         }
         catch (Exception ex) when (IsExpected(ex))
         {
             return false;
         }
-    }
-
-    /// <summary>An error the API answered with, or an API that can't be reached.</summary>
-    private static bool IsExpected(Exception ex) => ex is NouriApiException or HttpRequestException;
-
-    /// <summary>Adds a form-level error, which ModelErrorsAsToasts shows as a toast.</summary>
-    private void AddError(Exception ex, string action)
-    {
-        logger.LogWarning(ex, "Nouri API call failed during {Action}", action);
-        ModelState.AddModelError(string.Empty,
-            ex is NouriApiException ? ex.Message : "Couldn't reach the server. Please try again.");
     }
 }

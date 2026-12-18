@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using Nouri.Web.Areas.Restaurant.Services;
 using Nouri.Web.Infrastructure;
 using Nouri.Web.Options;
 using Nouri.Web.Services.Auth;
@@ -52,6 +53,9 @@ builder.Services.AddHttpClient<NouriApiClient>((services, client) =>
     })
     .AddHttpMessageHandler<BearerTokenHandler>(); // every API call carries the signed-in user's ID token
 
+// The signed-in restaurant's profile, loaded at most once per request.
+builder.Services.AddScoped<CurrentRestaurant>();
+
 // ---------- Authentication ----------
 // Logged-in users are remembered with an encrypted, HttpOnly cookie. Services/Auth/AuthCookie.cs builds its contents.
 builder.Services.AddAuthentication(AuthCookie.Scheme)
@@ -85,6 +89,13 @@ app.UseAuthentication(); // reads the login cookie and sets `User`
 app.UseAuthorization();  // then checks [Authorize] rules against `User`
 
 app.MapStaticAssets();
+
+// Each role has its own area: /Restaurant/Profile/Edit -> Areas/Restaurant, ProfileController, Edit.
+// "exists" limits it to areas we really have, so /Account/Login still goes to the route below.
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",

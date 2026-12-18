@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Nouri.Web.Models.Api;
 
-namespace Nouri.Web.Models.Restaurant;
+namespace Nouri.Web.Areas.Restaurant.Models;
 
 /// <summary>The restaurant profile form, used by onboarding (new profile) and by Edit profile.</summary>
 public sealed class ProfileViewModel

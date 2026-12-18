@@ -1,11 +1,11 @@
 ﻿@model ProfileViewModel
 @{
-    ViewData["Title"] = "Edit profile";
+    ViewData["Title"] = "Restaurant profile";
     var rejected = Model.Saved?.Status == RestaurantStatus.Rejected;
 }
 
-<div class="mx-auto max-w-md">
-    <h1 class="text-2xl font-bold">Edit profile</h1>
+<div class="max-w-md">
+    <h1 class="text-2xl font-bold">Restaurant profile</h1>
 
     @if (rejected)
     {
@@ -16,12 +16,12 @@
         </div>
     }
 
-    <form asp-action="EditProfile" method="post" enctype="multipart/form-data" class="mt-6 space-y-4">
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="mt-6 space-y-4">
         <partial name="_ProfileFields" />
 
         <div class="flex gap-3">
             <button type="submit" class="btn btn-primary">@(rejected ? "Send for review again" : "Save changes")</button>
-            <a asp-action="Index" class="btn btn-ghost">Cancel</a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-ghost">Cancel</a>
         </div>
     </form>
 </div>
