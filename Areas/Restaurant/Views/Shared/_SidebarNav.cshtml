@@ -1,4 +1,5 @@
-﻿@{
+﻿@inject CurrentRestaurant Current
+@{
     // Highlights the link of the page we're on.
     bool On(string controller) => ViewContext.RouteData.Values["controller"] as string == controller;
     string? LinkTo(string controller) => Url.Action("Index", controller, new { area = "Restaurant" });
@@ -14,7 +15,13 @@
     <partial name="Dashboard/_SidebarItem" model="item" />
 }
 
+@* Profile is null when the API couldn't be reached, and then there are no branches to ask for either. *@
+@if (Current.Profile is not null)
+{
+    <partial name="_SidebarBranches" />
+}
+
 @* mt-auto pushes it to the bottom, above the account card. *@
-<div class="mt-auto">
+<div class="mt-auto pt-4">
     <partial name="Dashboard/_SidebarItem" model='new NavItem("Settings", "settings", LinkTo("Settings"), On("Settings") || On("Profile"))' />
 </div>

@@ -225,6 +225,10 @@
   .sidebar-label {
     @apply whitespace-nowrap;
   }
+  /* The small title above a group of links */
+  .sidebar-group {
+    @apply mt-4 flex h-8 shrink-0 items-center justify-between pl-3 text-xs font-medium text-muted-foreground;
+  }
   .sidebar-icon-button {
     @apply inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground;
     @apply hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring;
@@ -260,6 +264,9 @@
     }
     [data-state="collapsed"] .sidebar-label {
       @apply sr-only;
+    }
+    [data-state="collapsed"] .sidebar-group {
+      @apply hidden;
     }
     [data-state="collapsed"] .account-card {
       @apply flex-col-reverse;

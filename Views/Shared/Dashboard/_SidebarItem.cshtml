@@ -2,6 +2,13 @@
 @model NavItem
 @* One link in the sidebar. title is the tooltip, for when the sidebar is collapsed and only shows icons. *@
 <a href="@Model.Url" class="sidebar-link" aria-current="@(Model.IsCurrent ? "page" : null)" title="@Model.Label">
-    <partial name="_Icon" model="Model.Icon" />
-    <span class="sidebar-label">@Model.Label</span>
+    @if (Model.Icon is not null)
+    {
+        <partial name="_Icon" model="Model.Icon" />
+    }
+    else
+    {
+        <span class="flex size-5 shrink-0 items-center justify-center rounded-xs border text-xs font-medium" aria-hidden="true">@(Model.Label[..1].ToUpperInvariant())</span>
+    }
+    <span class="sidebar-label truncate">@Model.Label</span>
 </a>

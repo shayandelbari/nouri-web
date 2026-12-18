@@ -1,0 +1,28 @@
+﻿@using Nouri.Web.Services.NouriApi
+@inject CurrentRestaurant Current
+@{
+    var openId = ViewContext.RouteData.Values["controller"] as string == "Branches"
+        ? ViewContext.RouteData.Values["id"] as string
+        : null;
+
+    IReadOnlyList<BranchResponse> branches = [];
+    try
+    {
+        branches = await Current.LoadBranchesAsync(Context.RequestAborted);
+    }
+    catch (Exception ex) when (ex is NouriApiException or HttpRequestException)
+    {
+        // The page itself still works without this part of the sidebar.
+    }
+}
+@* The restaurant's branches, one link each. Permanently closed ones are only on the dashboard. *@
+<div class="sidebar-group">
+    <span>Branches</span>
+    <a asp-area="Restaurant" asp-controller="Branches" asp-action="Create" class="sidebar-icon-button" aria-label="Add branch" title="Add branch">
+        <partial name="_Icon" model='"plus"' />
+    </a>
+</div>
+@foreach (var branch in branches.Where(b => b.Status != BranchStatus.Closed))
+{
+    <partial name="Dashboard/_SidebarItem" model='new NavItem(branch.Name, null, Url.Action("Details", "Branches", new { area = "Restaurant", id = branch.Id }), branch.Id == openId)' />
+}
