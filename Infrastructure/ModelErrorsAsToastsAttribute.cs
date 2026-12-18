@@ -5,7 +5,7 @@ using Nouri.Web.Models;
 namespace Nouri.Web.Infrastructure;
 
 /// <summary>
-/// Shows form-level errors as error toasts instead of a box at the top of the form, so the form keeps its layout.
+/// Shows form-level errors as error toasts.
 /// Form-level errors are the ones not tied to a field, added with ModelState.AddModelError(string.Empty, ...):
 /// wrong password, server unreachable, suspended account...
 ///
