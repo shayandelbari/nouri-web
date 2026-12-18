@@ -191,6 +191,24 @@
     @apply text-sm text-muted-foreground;
   }
 
+  /* A pill that can be ticked: a label around a checkbox (Dashboard/_ChipGroup.cshtml) */
+  .chip {
+    @apply relative cursor-pointer rounded-full border border-input bg-card px-3 py-1 text-sm select-none;
+    @apply has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground;
+    @apply has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring;
+  }
+
+  /* Information that belongs to a food item, as opposed to one posting of it */
+  .food-surface {
+    @apply rounded-md bg-muted p-4;
+  }
+  /* A food item to pick: a label around a radio button */
+  .food-tile {
+    @apply relative flex cursor-pointer flex-col overflow-hidden rounded-sm border bg-card text-sm;
+    @apply has-checked:border-primary has-checked:ring-2 has-checked:ring-primary;
+    @apply has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring;
+  }
+
   .label {
     @apply mb-1 block text-sm font-medium;
   }

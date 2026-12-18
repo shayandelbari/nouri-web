@@ -1,0 +1,15 @@
+﻿@using Nouri.Web.Models.Dashboard
+@model SectionHeader
+<div class="mb-4 flex min-h-10 items-center justify-between gap-4">
+    <h2 class="card-title">@Model.Title</h2>
+    @if (Model.Action is { } action)
+    {
+        <a href="@action.Url" class="btn @(Model.IsMain ? "btn-primary" : "btn-secondary")">
+            @if (action.Icon is not null)
+            {
+                <partial name="_Icon" model="action.Icon" />
+            }
+            @action.Label
+        </a>
+    }
+</div>

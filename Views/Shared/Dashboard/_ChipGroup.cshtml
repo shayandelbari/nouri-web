@@ -1,0 +1,15 @@
+﻿@using Nouri.Web.Models.Dashboard
+@model ChipGroup
+@* Each pill is a label around a hidden checkbox, and changes color when it's ticked (has-checked). No JavaScript. *@
+<fieldset>
+    <legend class="label">@Model.Legend</legend>
+    <div class="flex flex-wrap gap-2">
+        @foreach (var option in Model.Options)
+        {
+            <label class="chip">
+                <input type="checkbox" name="@Model.Name" value="@option.Value" checked="@option.Selected" class="sr-only" />
+                @option.Label
+            </label>
+        }
+    </div>
+</fieldset>
