@@ -2,15 +2,9 @@
 @* The branch form's fields. The page using it adds the <form>, the button and _ValidationScriptsPartial. *@
 
 <div>
-    <label asp-for="Name" class="label"></label>
-    <input asp-for="Name" class="input" autofocus />
-    <span asp-validation-for="Name"></span>
-</div>
-
-<div>
     <label asp-for="Address" class="label"></label>
-    <input asp-for="Address" class="input" autocomplete="street-address" />
-    <p class="mt-1 text-sm text-muted-foreground">Include the street number, city and postal code, so customers can find it.</p>
+    <input asp-for="Address" class="input" autocomplete="street-address" autofocus />
+    <p class="mt-1 text-sm text-muted-foreground">Include the street number, city and postal code. We name the branch after its neighbourhood.</p>
     <span asp-validation-for="Address"></span>
 </div>
 

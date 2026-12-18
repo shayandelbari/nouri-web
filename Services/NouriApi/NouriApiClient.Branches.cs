@@ -28,6 +28,28 @@ public sealed partial class NouriApiClient
         return await response.Content.ReadFromJsonAsync<BranchResponse>(Json, ct);
     }
 
+    /// <summary>Replaces the branch's address, phone and hours. The API answers 400 if it can't find a new address.</summary>
+    public async Task<BranchResponse> UpdateBranchAsync(string id, BranchRequest body, CancellationToken ct = default)
+    {
+        using var response = await http.PutAsJsonAsync($"api/branches/{Uri.EscapeDataString(id)}", body, Json, ct);
+        await ThrowIfFailedAsync(response, ct);
+        return (await response.Content.ReadFromJsonAsync<BranchResponse>(Json, ct))!;
+    }
+
+    /// <summary>Reopens, pauses or closes a branch. The API answers 409 if it still has draft or active postings.</summary>
+    public async Task<BranchResponse> SetBranchStatusAsync(string id, BranchStatus status, CancellationToken ct = default)
+    {
+        var action = status switch
+        {
+            BranchStatus.Open => "open",
+            BranchStatus.TemporarilyClosed => "pause",
+            _ => "close"
+        };
+        using var response = await http.PatchAsync($"api/branches/{Uri.EscapeDataString(id)}/{action}", content: null, ct);
+        await ThrowIfFailedAsync(response, ct);
+        return (await response.Content.ReadFromJsonAsync<BranchResponse>(Json, ct))!;
+    }
+
     /// <summary>Creates a branch. It starts as Open. The API answers 400 if it can't find the address.</summary>
     public async Task<BranchResponse> CreateBranchAsync(BranchRequest body, CancellationToken ct = default)
     {

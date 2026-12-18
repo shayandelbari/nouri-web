@@ -1,0 +1,18 @@
+﻿@model BranchViewModel
+@{
+    ViewData["Title"] = "Edit branch";
+    var id = ViewContext.RouteData.Values["id"] as string;
+}
+
+<form asp-action="Edit" asp-route-id="@id" method="post" class="max-w-xl space-y-4">
+    <partial name="_BranchFields" />
+
+    <div class="flex gap-3">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Details" asp-route-id="@id" class="btn btn-ghost">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

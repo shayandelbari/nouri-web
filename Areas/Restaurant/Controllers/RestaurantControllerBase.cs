@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Nouri.Web.Infrastructure;
+using Nouri.Web.Models;
 using Nouri.Web.Models.Api;
 using Nouri.Web.Services.NouriApi;
 
@@ -19,11 +20,17 @@ public abstract class RestaurantControllerBase(ILogger logger) : Controller
     /// <summary>An error the API answered with, or an API that can't be reached.</summary>
     protected static bool IsExpected(Exception ex) => ex is NouriApiException or HttpRequestException;
 
-    /// <summary>Adds a form-level error, which ModelErrorsAsToasts shows as a toast.</summary>
-    protected void AddError(Exception ex, string action)
+    /// <summary>For actions that return a view: adds a form-level error, which ModelErrorsAsToasts shows as a toast.</summary>
+    protected void AddError(Exception ex, string action) =>
+        ModelState.AddModelError(string.Empty, LogAndExplain(ex, action));
+
+    /// <summary>For actions that redirect: ModelState is gone after a redirect, but a toast in TempData isn't.</summary>
+    protected void AddErrorToast(Exception ex, string action) =>
+        TempData.AddToast(ToastVariant.Error, LogAndExplain(ex, action));
+
+    private string LogAndExplain(Exception ex, string action)
     {
         logger.LogWarning(ex, "Nouri API call failed during {Action}", action);
-        ModelState.AddModelError(string.Empty,
-            ex is NouriApiException ? ex.Message : "Couldn't reach the server. Please try again.");
+        return ex is NouriApiException ? ex.Message : "Couldn't reach the server. Please try again.";
     }
 }

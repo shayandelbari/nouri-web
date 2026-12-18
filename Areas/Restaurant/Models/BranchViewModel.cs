@@ -1,15 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
+using Nouri.Web.Models.Api;
 
 namespace Nouri.Web.Areas.Restaurant.Models;
 
-/// <summary>The branch form.</summary>
+/// <summary>The branch form, for adding and editing. There's no name: the API names a branch after its neighbourhood.</summary>
 public sealed class BranchViewModel
 {
-    [Required(ErrorMessage = "Enter a name for this branch.")]
-    [StringLength(100, ErrorMessage = "Use 100 characters or fewer.")]
-    [Display(Name = "Branch name")]
-    public string Name { get; set; } = "";
-
     [Required(ErrorMessage = "Enter the branch's address.")]
     [StringLength(200, ErrorMessage = "Use 200 characters or fewer.")]
     public string Address { get; set; } = "";
@@ -24,14 +21,29 @@ public sealed class BranchViewModel
     /// <summary>An empty form, with common opening hours already filled in.</summary>
     public static BranchViewModel Blank() => new()
     {
-        Hours = Week.Select(day => new DayHoursViewModel
+        Hours = Week
+            .Select(day => new DayHoursViewModel { Day = day, IsOpen = day is not (DayOfWeek.Saturday or DayOfWeek.Sunday) })
+            .ToList()
+    };
+
+    /// <summary>The form filled in with a branch, to edit it.</summary>
+    public static BranchViewModel From(BranchResponse branch) => new()
+    {
+        Address = branch.Location.Address,
+        Phone = branch.Phone,
+        Hours = Week.Select(day => ToDay(day, branch.WorkingHours.FirstOrDefault(hours => hours.DayOfWeek == day))).ToList()
+    };
+
+    /// <summary>A day without hours is closed, but keeps the usual times ready for when it's ticked.</summary>
+    private static DayHoursViewModel ToDay(DayOfWeek day, WorkingHoursResponse? hours) => hours is null
+        ? new DayHoursViewModel { Day = day }
+        : new DayHoursViewModel
         {
             Day = day,
-            IsOpen = day is not (DayOfWeek.Saturday or DayOfWeek.Sunday),
-            Opens = new TimeOnly(9, 0),
-            Closes = new TimeOnly(17, 0)
-        }).ToList()
-    };
+            IsOpen = true,
+            Opens = TimeOnly.Parse(hours.StartTime, CultureInfo.InvariantCulture),
+            Closes = TimeOnly.Parse(hours.EndTime, CultureInfo.InvariantCulture)
+        };
 
     /// <summary>.NET's own DayOfWeek starts on Sunday.</summary>
     public static readonly DayOfWeek[] Week =
@@ -46,8 +58,8 @@ public sealed class DayHoursViewModel : IValidatableObject
 {
     public DayOfWeek Day { get; set; }
     public bool IsOpen { get; set; }
-    public TimeOnly? Opens { get; set; }
-    public TimeOnly? Closes { get; set; }
+    public TimeOnly? Opens { get; set; } = new TimeOnly(9, 0);
+    public TimeOnly? Closes { get; set; } = new TimeOnly(17, 0);
 
     /// <summary>
     /// A rule that involves several fields, which [Required] can't express. ASP.NET runs it when the form is posted.

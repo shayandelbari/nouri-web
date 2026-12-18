@@ -1,14 +1,15 @@
 namespace Nouri.Web.Models.Api;
 
 /// <summary>
-/// Body of POST /api/branches. The address is all the API needs: it looks up the coordinates itself.
+/// Body of POST /api/branches and PUT /api/branches/{id}. The address is all the API needs: it looks up the
+/// coordinates itself, and names the branch after its neighbourhood.
 /// Mirrors BranchRequest.java.
 /// </summary>
 public sealed record BranchRequest(
-    string Name,
     BranchLocationRequest Location,
     string? Phone,
-    IReadOnlyList<WorkingHoursRequest> WorkingHours);
+    IReadOnlyList<WorkingHoursRequest> WorkingHours,
+    IReadOnlyList<SpecialHours> SpecialHours);
 
 public sealed record BranchLocationRequest(string Address);
 
