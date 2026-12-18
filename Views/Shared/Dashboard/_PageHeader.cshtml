@@ -1,0 +1,11 @@
+﻿@* The bar above every dashboard page: the sidebar button and the page's title (ViewData["Title"]). Not a menu. *@
+<header class="flex h-12 shrink-0 items-center gap-2 border-b px-4 md:px-6">
+    <button type="button" data-sidebar-toggle class="sidebar-icon-button relative -ml-1.5" aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl/⌘ B)"
+            aria-controls="sidebar" aria-expanded="true">
+        <partial name="_Icon" model='"sidebar"' />
+        @* Phones hide the sidebar and its bell, so the unread number shows here too. *@
+        <span class="md:hidden"><partial name="Dashboard/_NotificationBadge" /></span>
+    </button>
+    <span class="h-4 w-px bg-border" aria-hidden="true"></span>
+    <h1 class="ml-1 truncate font-medium">@ViewData["Title"]</h1>
+</header>

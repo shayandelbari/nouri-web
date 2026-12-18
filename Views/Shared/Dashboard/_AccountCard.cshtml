@@ -1,0 +1,51 @@
+﻿@using Nouri.Web.Models.Dashboard
+@model AccountCard
+@{
+    var avatar = new Avatar(Model.Name, Model.AvatarUrl);
+}
+@*
+    The bottom of the sidebar: who is signed in, and the notification bell.
+    Both buttons open a "popover", which is built into the browser: popovertarget names the element to open,
+    and Esc or a click outside closes it. No JavaScript needed.
+*@
+<div class="account-card">
+    <button type="button" popovertarget="account-menu" class="account-card-button" title="@Model.Name">
+        <partial name="_Avatar" model="avatar" />
+        <span class="sidebar-label min-w-0 flex-1 text-left">
+            <span class="block truncate text-sm font-medium">@Model.Name</span>
+            <span class="block truncate text-xs text-muted-foreground">@Model.Email</span>
+        </span>
+        <span class="sidebar-label text-muted-foreground"><partial name="_Icon" model='"dots"' /></span>
+    </button>
+
+    <button type="button" popovertarget="notifications-panel" class="sidebar-icon-button relative" aria-label="Notifications" title="Notifications">
+        <partial name="_Icon" model='"bell"' />
+        <partial name="Dashboard/_NotificationBadge" />
+    </button>
+</div>
+
+<div id="account-menu" popover class="sidebar-popover w-60" aria-label="Account">
+    <div class="flex items-center gap-2 border-b p-3">
+        <partial name="_Avatar" model="avatar" />
+        <div class="min-w-0">
+            <p class="truncate text-sm font-medium">@Model.Name</p>
+            <p class="truncate text-xs text-muted-foreground">@Model.Email</p>
+        </div>
+    </div>
+    <div class="p-1">
+        @foreach (var item in Model.MenuItems)
+        {
+            <a href="@item.Url" class="menu-item">
+                <partial name="_Icon" model="item.Icon" />
+                @item.Label
+            </a>
+        }
+    </div>
+    @* Logout is a POST form (with an anti-forgery token), not a link. *@
+    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="border-t p-1">
+        <button type="submit" class="menu-item w-full">
+            <partial name="_Icon" model='"logout"' />
+            Log out
+        </button>
+    </form>
+</div>

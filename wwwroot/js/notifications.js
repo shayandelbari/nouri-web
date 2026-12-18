@@ -1,5 +1,5 @@
 /*
-  The bell in _DashboardLayout.cshtml: the unread badge, the panel's list, and a toast when something new arrives.
+  The bell in the account card (Views/Shared/Dashboard): the unread badge, the panel's list, and a toast when something new arrives.
 
   The browser can't be told about a new notification, so it asks every 30 seconds ("polling").
   NotificationsController answers; the token for the Spring API never reaches the browser.

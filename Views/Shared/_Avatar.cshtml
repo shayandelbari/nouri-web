@@ -1,0 +1,11 @@
+﻿@using Nouri.Web.Models.Dashboard
+@model Avatar
+@* The alt text is empty because the name is always written next to it. *@
+@if (Model.Url is not null)
+{
+    <img src="@Model.Url" alt="" class="size-8 shrink-0 rounded-sm border object-cover" />
+}
+else
+{
+    <span class="flex size-8 shrink-0 items-center justify-center rounded-sm bg-secondary text-sm font-semibold text-secondary-foreground" aria-hidden="true">@(Model.Name[..1].ToUpperInvariant())</span>
+}

@@ -1,0 +1,12 @@
+﻿@* What the bell in _AccountCard opens. notifications.js fills in the list with Views/Notifications/_List.cshtml. *@
+<div id="notifications-panel" popover class="sidebar-popover w-96" aria-label="Notifications"
+     data-poll-url="@Url.Action("Poll", "Notifications", new { area = "" })"
+     data-list-url="@Url.Action("List", "Notifications", new { area = "" })">
+    <div class="flex items-center justify-between gap-2 border-b px-4 py-3">
+        <h2 class="text-sm font-semibold">Notifications</h2>
+        <form data-mark-all-read asp-area="" asp-controller="Notifications" asp-action="MarkAllRead" method="post">
+            <button type="submit" class="cursor-pointer text-xs font-medium text-primary hover:underline">Mark all as read</button>
+        </form>
+    </div>
+    <div data-notifications-list class="max-h-[60dvh] overflow-y-auto"></div>
+</div>

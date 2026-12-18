@@ -9,7 +9,7 @@ using Nouri.Web.Services.NouriApi;
 namespace Nouri.Web.Controllers;
 
 /// <summary>
-/// The bell in the dashboard (Views/Shared/_Notifications.cshtml). Not in an area: every signed-in role has the same one.
+/// The bell in the dashboard (Views/Shared/Dashboard/_AccountCard.cshtml and _NotificationPanel.cshtml). Not in an area: every signed-in role has the same one.
 /// Only LinkFor depends on the role. Except for Open, these actions are called by wwwroot/js/notifications.js.
 /// </summary>
 [Authorize]

@@ -1,0 +1,7 @@
+﻿@using Nouri.Web.Models.Dashboard
+@model NavItem
+@* One link in the sidebar. title is the tooltip, for when the sidebar is collapsed and only shows icons. *@
+<a href="@Model.Url" class="sidebar-link" aria-current="@(Model.IsCurrent ? "page" : null)" title="@Model.Label">
+    <partial name="_Icon" model="Model.Icon" />
+    <span class="sidebar-label">@Model.Label</span>
+</a>

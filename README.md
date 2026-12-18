@@ -51,6 +51,7 @@ Each role has its own **area**: a folder with its own controllers, views and mod
 | --- | --- |
 | `Areas/Restaurant/` | Everything only restaurants see, under `/Restaurant/...` |
 | `Controllers/`, `Views/` | Pages for everyone: login, sign-up, home. `Views/Shared` has the layouts |
+| `Views/Shared/Dashboard/` | The dashboard's components: sidebar link, account card, notification panel, page header |
 | `Models/Api/` | The JSON the Spring API sends and receives |
 | `Services/` | Firebase sign-in, the login cookie and the API client |
 

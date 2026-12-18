@@ -1,0 +1,16 @@
+﻿@inject CurrentRestaurant Current
+@{
+    var email = User.Identity?.Name ?? "";
+
+    // Profile is null when the API couldn't be reached; the menu (and logging out) still has to work.
+    var account = new AccountCard(
+        Name: Current.Profile?.Name ?? email,
+        Email: email,
+        AvatarUrl: Current.Profile?.Logo?.Url,
+        MenuItems:
+        [
+            new("Restaurant profile", "store", Url.Action("Edit", "Profile", new { area = "Restaurant" })),
+            new("Settings", "settings", Url.Action("Index", "Settings", new { area = "Restaurant" }))
+        ]);
+}
+<partial name="Dashboard/_AccountCard" model="account" />

@@ -1,14 +1,20 @@
 ﻿@{
-    // Highlights the link of the page we're on. null leaves the attribute out.
-    string? IfCurrent(string controller) =>
-        ViewContext.RouteData.Values["controller"] as string == controller ? "page" : null;
+    // Highlights the link of the page we're on.
+    bool On(string controller) => ViewContext.RouteData.Values["controller"] as string == controller;
+    string? LinkTo(string controller) => Url.Action("Index", controller, new { area = "Restaurant" });
+
+    // Add a page here to put it in the sidebar.
+    NavItem[] pages =
+    [
+        new("Dashboard", "home", LinkTo("Home"), On("Home"))
+    ];
 }
-@* title is the tooltip, for when the sidebar is collapsed and only shows icons. *@
-<a asp-area="Restaurant" asp-controller="Home" asp-action="Index" class="sidebar-link" aria-current="@IfCurrent("Home")" title="Dashboard">
-    <partial name="_Icon" model='"home"' />
-    <span class="sidebar-label">Dashboard</span>
-</a>
-<a asp-area="Restaurant" asp-controller="Profile" asp-action="Edit" class="sidebar-link" aria-current="@IfCurrent("Profile")" title="Restaurant profile">
-    <partial name="_Icon" model='"store"' />
-    <span class="sidebar-label">Restaurant profile</span>
-</a>
+@foreach (var item in pages)
+{
+    <partial name="Dashboard/_SidebarItem" model="item" />
+}
+
+@* mt-auto pushes it to the bottom, above the account card. *@
+<div class="mt-auto">
+    <partial name="Dashboard/_SidebarItem" model='new NavItem("Settings", "settings", LinkTo("Settings"), On("Settings") || On("Profile"))' />
+</div>

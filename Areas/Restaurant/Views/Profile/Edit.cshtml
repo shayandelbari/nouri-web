@@ -5,18 +5,16 @@
 }
 
 <div class="max-w-md">
-    <h1 class="text-2xl font-bold">Restaurant profile</h1>
-
     @if (rejected)
     {
-        <div class="mt-4 rounded-md border border-destructive p-4 text-sm">
+        <div class="mb-6 rounded-md border border-destructive p-4 text-sm">
             <p class="font-medium text-destructive">Your restaurant wasn't approved</p>
             <p class="mt-1">@Model.Saved!.StatusReason</p>
             <p class="mt-1 text-muted-foreground">Fix this below, and we'll review your restaurant again.</p>
         </div>
     }
 
-    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="mt-6 space-y-4">
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="space-y-4">
         <partial name="_ProfileFields" />
 
         <div class="flex gap-3">
