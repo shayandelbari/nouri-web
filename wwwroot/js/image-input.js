@@ -1,5 +1,6 @@
 /*
   Shows a preview of the image picked in a file input, and refuses files over the API's 5 MB limit before upload.
+  If the img already has a src (the saved image), it comes back when the picked file is removed.
 
       <img id="logo-preview" hidden />
       <input type="file" data-image-preview="logo-preview" />
@@ -9,13 +10,10 @@
 
     for (const input of document.querySelectorAll("input[type=file][data-image-preview]")) {
         const preview = document.getElementById(input.dataset.imagePreview);
+        const savedSrc = preview.getAttribute("src");
 
         input.addEventListener("change", () => {
-            // Free the previous preview's memory
-            if (preview.src) {
-                URL.revokeObjectURL(preview.src);
-                preview.removeAttribute("src");
-            }
+            URL.revokeObjectURL(preview.src); // frees the previous preview's memory; does nothing for a normal address
 
             if (input.files[0]?.size > MAX_BYTES) {
                 input.value = "";
@@ -23,9 +21,13 @@
             }
 
             const file = input.files[0];
-            preview.hidden = !file;
-            if (file) {
-                preview.src = URL.createObjectURL(file); // a temporary local address; nothing is uploaded yet
+            // createObjectURL gives a temporary local address; nothing is uploaded yet
+            const src = file ? URL.createObjectURL(file) : savedSrc;
+            preview.hidden = !src;
+            if (src) {
+                preview.src = src;
+            } else {
+                preview.removeAttribute("src");
             }
         });
     }

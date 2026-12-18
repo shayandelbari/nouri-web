@@ -28,6 +28,14 @@ public sealed partial class NouriApiClient
         return (await response.Content.ReadFromJsonAsync<RestaurantResponse>(Json, ct))!;
     }
 
+    /// <summary>Replaces the signed-in restaurant's profile. If it was Rejected, it goes back to Pending.</summary>
+    public async Task<RestaurantResponse> UpdateMyRestaurantAsync(RestaurantRequest body, CancellationToken ct = default)
+    {
+        using var response = await http.PutAsJsonAsync("api/restaurants/me", body, Json, ct);
+        await ThrowIfFailedAsync(response, ct);
+        return (await response.Content.ReadFromJsonAsync<RestaurantResponse>(Json, ct))!;
+    }
+
     /// <summary>The categories a restaurant can pick from (active ones only).</summary>
     public async Task<IReadOnlyList<RestaurantCategoryResponse>> GetRestaurantCategoriesAsync(CancellationToken ct = default)
     {

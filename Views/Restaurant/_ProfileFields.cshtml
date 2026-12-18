@@ -1,0 +1,43 @@
+﻿@model ProfileViewModel
+@*
+    The profile form's fields, shared by Onboarding and EditProfile. The page using it adds the <form>
+    (with enctype="multipart/form-data"), the button, and the two scripts: _ValidationScriptsPartial and image-input.js.
+*@
+
+<div>
+    <label asp-for="Name" class="label"></label>
+    <input asp-for="Name" class="input" autocomplete="organization" autofocus />
+    <span asp-validation-for="Name"></span>
+</div>
+
+<div>
+    <label asp-for="CategoryId" class="label"></label>
+    <select asp-for="CategoryId" class="input"
+            asp-items="@(new SelectList(Model.Categories, nameof(RestaurantCategoryResponse.Id), nameof(RestaurantCategoryResponse.Name)))">
+        <option value="">Choose a category</option>
+    </select>
+    <span asp-validation-for="CategoryId"></span>
+</div>
+
+<div>
+    <label asp-for="Phone" class="label"></label>
+    <input asp-for="Phone" class="input" autocomplete="tel" />
+    <span asp-validation-for="Phone"></span>
+</div>
+
+<div>
+    <label asp-for="Logo" class="label"></label>
+    <input asp-for="LogoPath" type="hidden" />
+    <div class="flex items-center gap-4">
+        @* image-input.js shows the picked image here. *@
+        <img id="logo-preview" src="@Model.LogoUrl" alt="Logo preview" class="size-16 shrink-0 rounded-md border object-cover" hidden="@(Model.LogoUrl is null)" />
+        <input asp-for="Logo" accept="image/jpeg,image/png,image/webp" data-image-preview="logo-preview"
+               class="input file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-3 file:py-1 file:text-sm file:font-medium file:text-secondary-foreground" />
+    </div>
+    <p class="mt-1 text-sm text-muted-foreground">
+        @(Model.LogoPath is null
+            ? "JPG, PNG or WebP, up to 5 MB."
+            : "Your logo is uploaded. Pick a file only if you want to replace it.")
+    </p>
+    <span asp-validation-for="Logo"></span>
+</div>
