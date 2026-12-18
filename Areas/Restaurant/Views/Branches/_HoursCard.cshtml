@@ -1,0 +1,13 @@
+﻿@model BranchResponse
+<section class="card">
+    <h2 class="card-title">Opening hours</h2>
+    <dl class="mt-2 space-y-1 text-sm">
+        @foreach (var day in BranchViewModel.Week)
+        {
+            <div class="flex justify-between gap-4 @(day == OpeningHours.Today ? "font-medium" : "text-muted-foreground")">
+                <dt>@day</dt>
+                <dd class="text-right">@Model.HoursOn(day)</dd>
+            </div>
+        }
+    </dl>
+</section>

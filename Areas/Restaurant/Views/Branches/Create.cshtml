@@ -1,0 +1,17 @@
+﻿@model BranchViewModel
+@{
+    ViewData["Title"] = "Add a branch";
+}
+
+<form asp-action="Create" method="post" class="max-w-xl space-y-4">
+    <partial name="_BranchFields" />
+
+    <div class="flex gap-3">
+        <button type="submit" class="btn btn-primary">Add branch</button>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-ghost">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

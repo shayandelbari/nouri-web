@@ -1,0 +1,29 @@
+﻿@model BranchViewModel
+@* One row per day: tick it to open, then set the times. *@
+<fieldset>
+    <legend class="label">Opening hours</legend>
+    <div class="divide-y rounded-md border">
+        @for (var i = 0; i < Model.Hours.Count; i++)
+        {
+            @* asp-for with the index names the inputs Hours[0].Opens, Hours[1].Opens..., which is how ASP.NET rebuilds the list. *@
+            @* has-checked: CSS alone switches between the times and "Closed" when the box is ticked. *@
+            <div class="group px-3 py-2">
+                <input type="hidden" asp-for="Hours[i].Day" />
+                <div class="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
+                        <input asp-for="Hours[i].IsOpen" class="size-4 accent-primary" />
+                        @Model.Hours[i].Day
+                    </label>
+                    <span class="text-sm text-muted-foreground group-has-checked:hidden">Closed</span>
+                    <span class="hidden items-center gap-2 text-sm group-has-checked:flex">
+                        <input asp-for="Hours[i].Opens" type="time" asp-format="{0:HH:mm}" class="input w-auto" aria-label="@Model.Hours[i].Day opens at" />
+                        to
+                        <input asp-for="Hours[i].Closes" type="time" asp-format="{0:HH:mm}" class="input w-auto" aria-label="@Model.Hours[i].Day closes at" />
+                    </span>
+                </div>
+                <span asp-validation-for="Hours[i].Opens"></span>
+            </div>
+        }
+    </div>
+    <p class="mt-1 text-sm text-muted-foreground">Open past midnight? Enter the closing time as usual, like 6:00 PM to 2:00 AM.</p>
+</fieldset>

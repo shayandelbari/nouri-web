@@ -1,0 +1,6 @@
+﻿@model BranchResponse
+<section class="card">
+    <h2 class="card-title">Pickup address</h2>
+    <p class="mt-2 text-sm wrap-anywhere">@Model.Location.Address</p>
+    <p class="card-description mt-1">@(string.IsNullOrEmpty(Model.Phone) ? "No phone number" : Model.Phone)</p>
+</section>
