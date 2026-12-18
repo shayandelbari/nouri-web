@@ -1,6 +1,8 @@
 using System.Net;
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Nouri.Web.Infrastructure;
 using Nouri.Web.Models;
@@ -117,6 +119,30 @@ public sealed class AccountController(
         TempData.Peek(ResetEmailKey) is string email
             ? View(model: email)
             : RedirectToAction(nameof(ForgotPassword));
+
+    /// <summary>
+    /// Settings: the same email, for someone who's signed in and wants a new password. It always goes to their own
+    /// address, taken from the login cookie and never from the form.
+    /// </summary>
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> SendPasswordReset(string? returnUrl, CancellationToken ct)
+    {
+        var email = User.FindFirstValue(ClaimTypes.Email)!;
+        try
+        {
+            await firebase.SendPasswordResetEmailAsync(email, ct);
+            TempData.AddToast(ToastVariant.Success, $"We sent a link to {email}.", title: "Check your email");
+        }
+        catch (Exception ex) when (IsExpected(ex))
+        {
+            logger.LogWarning(ex, "Couldn't send a password reset email from settings");
+            TempData.AddToast(ToastVariant.Error,
+                ex is FirebaseAuthException ? ex.Message : "Couldn't reach the server. Please try again.");
+        }
+
+        return RedirectToLocal(returnUrl);
+    }
 
     // ---------- Sign-up ----------
 

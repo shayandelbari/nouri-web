@@ -1,0 +1,21 @@
+﻿@* The signed-in account: email and password. The same for every role. *@
+<section class="card">
+    <h2 class="card-title">Account</h2>
+    <p class="card-description">How you sign in to Nouri.</p>
+
+    <dl class="mt-4 divide-y border-t text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 py-3">
+            <dt class="font-medium">Email</dt>
+            <dd class="min-w-0 truncate text-muted-foreground">@User.Identity?.Name</dd>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3">
+            <dt class="font-medium">Password</dt>
+            <dd>
+                <form asp-area="" asp-controller="Account" asp-action="SendPasswordReset" method="post">
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                    <button type="submit" class="btn btn-secondary">Email me a link to change it</button>
+                </form>
+            </dd>
+        </div>
+    </dl>
+</section>
