@@ -1,0 +1,41 @@
+﻿@model BranchPageViewModel
+@{
+    var activePostings = Model.Postings?.Where(posting => posting.IsActive).ToList();
+    var drafts = Model.Postings?.Where(posting => posting.IsDraft).ToList() ?? [];
+    var newPosting = Model.Branch.Status == BranchStatus.Open
+        ? new NavItem("New posting", "plus", Url.Action("Create", "Postings", new { branchId = Model.Branch.Id }))
+        : null;
+}
+<section class="mb-8">
+    <partial name="Dashboard/_SectionHeader" model='new SectionHeader("Active postings", newPosting, IsMain: true)' />
+    @if (activePostings is null)
+    {
+        <p class="text-muted-foreground">We couldn't load the postings. Refresh the page to try again.</p>
+    }
+    else if (activePostings.Count == 0)
+    {
+        <p class="text-sm text-muted-foreground">No active postings.</p>
+    }
+    else
+    {
+        <div class="grid gap-4 lg:grid-cols-2">
+            @foreach (var posting in activePostings)
+            {
+                <partial name="_PostingItem" model="posting" />
+            }
+        </div>
+    }
+</section>
+
+@if (drafts.Count > 0)
+{
+    <section class="mb-8">
+        <partial name="Dashboard/_SectionHeader" model='new SectionHeader("Drafts")' />
+        <div class="grid gap-4 lg:grid-cols-2">
+            @foreach (var posting in drafts)
+            {
+                <partial name="_PostingItem" model="posting" />
+            }
+        </div>
+    </section>
+}

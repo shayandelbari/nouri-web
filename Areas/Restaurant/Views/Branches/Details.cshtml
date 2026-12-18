@@ -1,12 +1,14 @@
-﻿@model BranchResponse
+﻿@model BranchPageViewModel
 @{
-    ViewData["Title"] = Model.Name;
-    ViewData["Badge"] = Model.Status.ToBadge();
+    ViewData["Title"] = Model.Branch.Name;
+    ViewData["Badge"] = Model.Branch.Status.ToBadge();
 }
 
-@* The branch's own page. Its postings and orders will be sections here. *@
-<partial name="_ManageBar" />
+@* The branch's own page. Its orders will be a section here too. *@
+<partial name="_NotOpenNotice" model="Model.Branch" />
+<partial name="_Postings" />
+<partial name="Dashboard/_SectionHeader" model='new SectionHeader("Branch details", new NavItem("Edit", null, Url.Action("Edit", new { id = Model.Branch.Id })))' />
 <div class="grid items-start gap-4 lg:grid-cols-2">
-    <partial name="_ContactCard" />
-    <partial name="_HoursCard" />
+    <partial name="_ContactCard" model="Model.Branch" />
+    <partial name="_HoursCard" model="Model.Branch" />
 </div>

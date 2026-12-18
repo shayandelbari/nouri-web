@@ -6,7 +6,7 @@ using Nouri.Web.Models.Api;
 
 namespace Nouri.Web.Areas.Restaurant.Controllers;
 
-/// <summary>The restaurant's dashboard, /Restaurant: a card for each branch. The work happens inside a branch.</summary>
+/// <summary>The restaurant's dashboard, /Restaurant: its active postings, and a card for each branch.</summary>
 [RequireProfile]
 public sealed class HomeController(CurrentRestaurant current, ILogger<HomeController> logger)
     : RestaurantControllerBase(logger)
@@ -24,6 +24,16 @@ public sealed class HomeController(CurrentRestaurant current, ILogger<HomeContro
             AddError(ex, "loading branches");
         }
 
-        return View(new DashboardViewModel(current.Profile!, branches)); // [RequireProfile] loaded the profile
+        IReadOnlyList<PostingCardViewModel>? activePostings = null;
+        try
+        {
+            activePostings = (await current.LoadPostingsAsync(ct)).Where(posting => posting.IsActive).ToList();
+        }
+        catch (Exception ex) when (IsExpected(ex))
+        {
+            AddError(ex, "loading postings");
+        }
+
+        return View(new DashboardViewModel(current.Profile!, activePostings, branches)); // [RequireProfile] loaded the profile
     }
 }

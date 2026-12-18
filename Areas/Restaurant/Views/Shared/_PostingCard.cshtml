@@ -1,0 +1,16 @@
+﻿@model PostingCardViewModel
+@* A posting's content. The page using it adds the box around it: a link on the dashboard, a card with buttons on a branch's page. *@
+<span class="flex min-w-0 gap-3">
+    <span class="size-16 shrink-0 overflow-hidden rounded-sm"><partial name="_FoodPhoto" model="new Avatar(Model.FoodName, Model.ImageUrl)" /></span>
+    <span class="flex min-w-0 flex-1 flex-col">
+        <span class="flex items-start justify-between gap-2">
+            <span class="line-clamp-2 font-semibold wrap-anywhere">@Model.FoodName</span>
+            <span class="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">-@Model.PercentOff%</span>
+        </span>
+        <span class="mt-1 text-sm">
+            <span class="font-medium">@Money.Format(Model.Posting.Price)</span>
+            <s class="text-muted-foreground">@Money.Format(Model.Posting.OriginalPrice)</s>
+        </span>
+        <span class="card-description mt-1">@Model.Posting.Inventory left, expires @MontrealTime.Describe(Model.Posting.ExpiryDate)</span>
+    </span>
+</span>

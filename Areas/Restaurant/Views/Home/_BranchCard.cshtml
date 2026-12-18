@@ -1,11 +1,30 @@
 ﻿@model BranchResponse
-@* One branch on the dashboard. The whole card is the link to the branch's page. *@
-<a asp-controller="Branches" asp-action="Details" asp-route-id="@Model.Id"
-   class="card flex flex-col transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-    <span class="flex items-start justify-between gap-2">
-        <span class="text-lg font-semibold wrap-anywhere">@Model.Name</span>
+@*
+    One branch on the dashboard, and the only place where it's paused, closed or reopened.
+    The name's link is stretched over the whole card (after:inset-0); the buttons sit on top of it (relative).
+*@
+<div class="card relative flex flex-col transition-shadow hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring">
+    <div class="flex items-start justify-between gap-2">
+        <a asp-controller="Branches" asp-action="Details" asp-route-id="@Model.Id"
+           class="text-lg font-semibold wrap-anywhere outline-none after:absolute after:inset-0">@Model.Name</a>
         <partial name="Dashboard/_Badge" model="Model.Status.ToBadge()" />
-    </span>
-    <span class="card-description mt-1 wrap-anywhere">@Model.Location.Address</span>
-    <span class="mt-auto pt-4 text-sm">Today: @Model.HoursOn(OpeningHours.Today)</span>
-</a>
+    </div>
+    <p class="card-description mt-1 wrap-anywhere">@Model.Location.Address</p>
+    <p class="pt-4 text-sm">Today: @Model.HoursOn(OpeningHours.Today)</p>
+
+    @* Each button posts the status to change to. *@
+    <form asp-controller="Branches" asp-action="SetStatus" asp-route-id="@Model.Id" method="post" class="mt-auto flex justify-end gap-2 pt-4">
+        @if (Model.Status != BranchStatus.Closed)
+        {
+            <button type="submit" name="status" value="@BranchStatus.Closed" class="btn btn-ghost relative">Close</button>
+        }
+        @if (Model.Status == BranchStatus.Open)
+        {
+            <button type="submit" name="status" value="@BranchStatus.TemporarilyClosed" class="btn btn-secondary relative">Pause</button>
+        }
+        else
+        {
+            <button type="submit" name="status" value="@BranchStatus.Open" class="btn btn-secondary relative">Reopen</button>
+        }
+    </form>
+</div>

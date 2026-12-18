@@ -22,7 +22,22 @@ public sealed class BranchesController(
     public async Task<IActionResult> Details(string id, CancellationToken ct)
     {
         var (branch, problem) = await FindAsync(id, ct);
-        return problem ?? View(branch);
+        if (problem is not null)
+        {
+            return problem;
+        }
+
+        IReadOnlyList<PostingCardViewModel>? postings = null;
+        try
+        {
+            postings = (await current.LoadPostingsAsync(ct)).Where(posting => posting.Posting.BranchId == id).ToList();
+        }
+        catch (Exception ex) when (IsExpected(ex))
+        {
+            AddError(ex, "loading a branch's postings"); // the rest of the page still works
+        }
+
+        return View(new BranchPageViewModel(branch!, postings));
     }
 
     [HttpGet]
@@ -96,7 +111,7 @@ public sealed class BranchesController(
         return View(model);
     }
 
-    /// <summary>Reopens, pauses or closes the branch. The API refuses if it isn't this restaurant's, or still has postings.</summary>
+    /// <summary>The dashboard's buttons: reopens, pauses or closes a branch. The API refuses if it isn't this restaurant's, or still has postings.</summary>
     [HttpPost]
     public async Task<IActionResult> SetStatus(string id, BranchStatus? status, CancellationToken ct)
     {
@@ -120,7 +135,7 @@ public sealed class BranchesController(
             AddErrorToast(ex, "changing a branch's status");
         }
 
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectToDashboard();
     }
 
     /// <summary>The restaurant's branch, or the page to answer with instead.</summary>

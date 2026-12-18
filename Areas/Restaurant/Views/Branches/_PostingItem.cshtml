@@ -1,0 +1,15 @@
+﻿@model PostingCardViewModel
+@* A posting on its branch's page, with what can be done with it. *@
+<div class="card flex flex-col">
+    <partial name="_PostingCard" />
+    <form asp-controller="Postings" method="post" class="mt-auto flex flex-wrap justify-end gap-2 pt-4">
+        <input type="hidden" name="branchId" value="@Model.Posting.BranchId" />
+        @* asp-action on a button sends this same form to another action. *@
+        <button type="submit" asp-controller="Postings" asp-action="Cancel" asp-route-id="@Model.Posting.Id" class="btn btn-ghost">@(Model.IsDraft ? "Discard draft" : "Cancel posting")</button>
+        @if (Model.IsDraft)
+        {
+            <a asp-controller="Postings" asp-action="Edit" asp-route-id="@Model.Posting.Id" class="btn btn-secondary">Edit</a>
+            <button type="submit" asp-controller="Postings" asp-action="Publish" asp-route-id="@Model.Posting.Id" class="btn btn-primary">Publish</button>
+        }
+    </form>
+</div>

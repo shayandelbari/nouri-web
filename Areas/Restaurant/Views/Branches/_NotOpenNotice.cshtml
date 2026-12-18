@@ -1,0 +1,12 @@
+﻿@model BranchResponse
+@* Why nothing can be posted here. Reopening is done on the dashboard. *@
+@if (Model.Status != BranchStatus.Open)
+{
+    <section class="card mb-8 flex flex-wrap items-center justify-between gap-4">
+        <p class="min-w-0 text-sm">
+            @(Model.Status == BranchStatus.TemporarilyClosed ? "This branch is paused." : "This branch is closed and hidden from customers.")
+            Reopen it from the dashboard to post food here.
+        </p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Go to dashboard</a>
+    </section>
+}

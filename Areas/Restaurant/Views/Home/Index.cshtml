@@ -16,10 +16,8 @@ else if (Model.Branches.Count == 0)
 }
 else
 {
-    <div class="mb-4 flex items-center justify-between gap-4">
-        <h2 class="card-title">Your branches</h2>
-        <a asp-controller="Branches" asp-action="Create" class="btn btn-primary"><partial name="_Icon" model='"plus"' />Add branch</a>
-    </div>
+    <partial name="_ActivePostings" />
+    <partial name="Dashboard/_SectionHeader" model='new SectionHeader("Your branches", new NavItem("Add branch", "plus", Url.Action("Create", "Branches")))' />
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         @foreach (var branch in Model.Branches)
         {

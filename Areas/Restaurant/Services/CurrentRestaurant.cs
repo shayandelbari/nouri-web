@@ -1,3 +1,4 @@
+using Nouri.Web.Areas.Restaurant.Models;
 using Nouri.Web.Models.Api;
 using Nouri.Web.Services.NouriApi;
 
@@ -24,4 +25,27 @@ public sealed class CurrentRestaurant(NouriApiClient api)
     /// </summary>
     public Task<IReadOnlyList<BranchResponse>> LoadBranchesAsync(CancellationToken ct = default) =>
         branches ??= api.GetMyBranchesAsync(ct);
+
+    /// <summary>All of the restaurant's postings, ready to show in a list, the ones ending soonest first.</summary>
+    public async Task<IReadOnlyList<PostingCardViewModel>> LoadPostingsAsync(CancellationToken ct = default)
+    {
+        var postings = await api.GetMyPostingsAsync(ct);
+
+        // Only drafts need their food item, so without drafts this call is skipped.
+        var items = postings.Any(posting => posting.Status == PostingStatus.Draft)
+            ? (await api.GetMyFoodItemsAsync(ct)).ToDictionary(item => item.Id)
+            : new Dictionary<string, FoodItemResponse>();
+
+        return postings
+            .OrderBy(posting => posting.ExpiryDate)
+            .Select(posting =>
+            {
+                var item = items.GetValueOrDefault(posting.FoodItemId);
+                return new PostingCardViewModel(
+                    posting,
+                    posting.FoodName ?? item?.Name ?? "Food item",
+                    posting.Image?.Url ?? item?.Image?.Url);
+            })
+            .ToList();
+    }
 }
