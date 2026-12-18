@@ -20,7 +20,7 @@ public abstract class RestaurantControllerBase(ILogger logger) : Controller
     /// <summary>An error the API answered with, or an API that can't be reached.</summary>
     protected static bool IsExpected(Exception ex) => ex is NouriApiException or HttpRequestException;
 
-    /// <summary>For actions that return a view: adds a form-level error, which ModelErrorsAsToasts shows as a toast.</summary>
+    /// <summary>For actions that return a view: adds an error about the whole form, which ModelErrorsAsToasts shows as a toast.</summary>
     protected void AddError(Exception ex, string action) =>
         ModelState.AddModelError(string.Empty, LogAndExplain(ex, action));
 

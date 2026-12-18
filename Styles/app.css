@@ -140,20 +140,12 @@
    They're deliberately outside @layer: unlayered CSS beats Tailwind utilities, so the red border wins
    over an input's own `border-input` class. */
 
-/* The invalid input itself */
+/* The invalid input itself. The message shows in a toast: see wwwroot/js/form-errors.js */
 .input-validation-error {
   border-color: var(--color-destructive);
 }
 .input-validation-error:focus-visible {
   outline-color: var(--color-destructive);
-}
-
-/* The message under a field: <span asp-validation-for="Email"></span> */
-.field-validation-error {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.875rem;
-  color: var(--color-destructive);
 }
 
 /* The error list at the top of a form: <div asp-validation-summary="ModelOnly"></div> */

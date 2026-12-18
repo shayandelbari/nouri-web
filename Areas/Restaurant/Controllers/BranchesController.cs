@@ -45,7 +45,7 @@ public sealed class BranchesController(
         }
         catch (NouriApiException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
         {
-            // The form already checked everything else, so a 400 means the address wasn't found: show it under that field.
+            // The form already checked everything else, so a 400 is about the address: mark that field.
             ModelState.AddModelError(nameof(model.Address), ex.Message);
         }
         catch (Exception ex) when (IsExpected(ex))

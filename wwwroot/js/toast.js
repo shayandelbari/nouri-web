@@ -11,7 +11,7 @@
       TempData.AddToast(ToastVariant.Success, "Saved");
 
   Options:
-      message   required text
+      message   required text; "\n" starts a new line
       title     optional bold first line
       variant   "info" (default) | "success" | "warning" | "error"
       link      optional page on this site, shown as a "View" link (e.g. "/Restaurant/Orders/12")
@@ -137,7 +137,7 @@
         }
 
         const text = document.createElement("p");
-        text.className = title ? "mt-0.5 text-sm text-muted-foreground" : "text-sm";
+        text.className = title ? "mt-0.5 whitespace-pre-line text-sm text-muted-foreground" : "whitespace-pre-line text-sm";
         text.textContent = message;
         body.append(text);
 

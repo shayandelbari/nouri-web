@@ -8,7 +8,7 @@ namespace Nouri.Web.Areas.Restaurant.Models;
 public sealed class BranchViewModel
 {
     [Required(ErrorMessage = "Enter the branch's address.")]
-    [StringLength(200, ErrorMessage = "Use 200 characters or fewer.")]
+    [StringLength(200, ErrorMessage = "The address must be 200 characters or fewer.")]
     public string Address { get; set; } = "";
 
     [Phone(ErrorMessage = "Enter a valid phone number.")]
@@ -74,11 +74,11 @@ public sealed class DayHoursViewModel : IValidatableObject
 
         if (Opens is null || Closes is null)
         {
-            yield return new ValidationResult("Enter both times, or untick this day.", [nameof(Opens)]);
+            yield return new ValidationResult($"{Day}: enter both times, or untick it.", [nameof(Opens)]);
         }
         else if (Opens == Closes)
         {
-            yield return new ValidationResult("The two times can't be the same.", [nameof(Opens)]);
+            yield return new ValidationResult($"{Day}: the two times can't be the same.", [nameof(Opens)]);
         }
     }
 }

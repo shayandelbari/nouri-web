@@ -161,7 +161,7 @@ public sealed class ProfileController(
         }
         catch (NouriApiException ex) when (ex.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge)
         {
-            // Something is wrong with the file itself (like a PDF renamed to .png), so the message goes under the field.
+            // Something is wrong with the file itself (like a PDF renamed to .png), so mark that field.
             ModelState.AddModelError(nameof(model.Logo), ex.Message);
         }
         catch (Exception ex) when (IsExpected(ex))

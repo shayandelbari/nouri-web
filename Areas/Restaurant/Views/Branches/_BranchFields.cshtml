@@ -4,14 +4,12 @@
 <div>
     <label asp-for="Address" class="label"></label>
     <input asp-for="Address" class="input" autocomplete="street-address" autofocus />
-    <p class="mt-1 text-sm text-muted-foreground">Include the street number, city and postal code. We name the branch after its neighbourhood.</p>
-    <span asp-validation-for="Address"></span>
+    <p class="mt-1 text-sm text-muted-foreground">Include the street number and postal code. Only addresses in Montreal, for now. We name the branch after its neighbourhood.</p>
 </div>
 
 <div>
     <label asp-for="Phone" class="label"></label>
     <input asp-for="Phone" class="input" autocomplete="tel" />
-    <span asp-validation-for="Phone"></span>
 </div>
 
 <partial name="_HoursFields" />

@@ -8,7 +8,7 @@ namespace Nouri.Web.Areas.Restaurant.Models;
 public sealed class ProfileViewModel
 {
     [Required(ErrorMessage = "Enter your restaurant's name.")]
-    [StringLength(100, ErrorMessage = "Use 100 characters or fewer.")]
+    [StringLength(100, ErrorMessage = "The name must be 100 characters or fewer.")]
     [Display(Name = "Restaurant name")]
     public string Name { get; set; } = "";
 

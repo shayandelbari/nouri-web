@@ -7,7 +7,6 @@
 <div>
     <label asp-for="Name" class="label"></label>
     <input asp-for="Name" class="input" autocomplete="organization" autofocus />
-    <span asp-validation-for="Name"></span>
 </div>
 
 <div>
@@ -16,13 +15,11 @@
             asp-items="@(new SelectList(Model.Categories, nameof(RestaurantCategoryResponse.Id), nameof(RestaurantCategoryResponse.Name)))">
         <option value="">Choose a category</option>
     </select>
-    <span asp-validation-for="CategoryId"></span>
 </div>
 
 <div>
     <label asp-for="Phone" class="label"></label>
     <input asp-for="Phone" class="input" autocomplete="tel" />
-    <span asp-validation-for="Phone"></span>
 </div>
 
 <div>
@@ -39,5 +36,4 @@
             ? "JPG, PNG or WebP, up to 5 MB."
             : "Your logo is uploaded. Pick a file only if you want to replace it.")
     </p>
-    <span asp-validation-for="Logo"></span>
 </div>
