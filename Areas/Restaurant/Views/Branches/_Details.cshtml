@@ -1,0 +1,6 @@
+﻿@model BranchPageViewModel
+<partial name="Dashboard/_SectionHeader" model='new SectionHeader("Branch details", new NavItem("Edit", null, Url.Action("Edit", new { id = Model.Branch.Id })))' />
+<div class="grid items-start gap-4 lg:grid-cols-2">
+    <partial name="_ContactCard" model="Model.Branch" />
+    <partial name="_HoursCard" model="Model.Branch" />
+</div>

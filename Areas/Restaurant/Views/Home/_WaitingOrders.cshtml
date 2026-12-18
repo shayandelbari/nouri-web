@@ -1,0 +1,26 @@
+﻿@model DashboardViewModel
+@* Orders to hand over at every branch. Each card opens its order, where the pickup code is entered. *@
+<section>
+    <partial name="Dashboard/_SectionHeader" model='new SectionHeader("Waiting for pickup")' />
+    @if (Model.WaitingOrders is null)
+    {
+        <p class="text-muted-foreground">We couldn't load your orders. Refresh the page to try again.</p>
+    }
+    else if (Model.WaitingOrders.Count == 0)
+    {
+        <p class="text-sm text-muted-foreground">No orders are waiting.</p>
+    }
+    else
+    {
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            @foreach (var order in Model.WaitingOrders)
+            {
+                <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id"
+                   class="card flex flex-col transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                    <partial name="_OrderSummary" model="order" />
+                    <span class="card-description mt-auto flex items-center gap-1 pt-3"><partial name="_Icon" model='"pin"' />@order.BranchName</span>
+                </a>
+            }
+        </div>
+    }
+</section>

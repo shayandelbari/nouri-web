@@ -186,7 +186,7 @@ public sealed class PostingsController(
     // ---------- Helpers ----------
 
     private RedirectToActionResult RedirectToBranch(string branchId) =>
-        RedirectToAction("Details", "Branches", new { id = branchId });
+        RedirectToAction("Details", "Branches", new { id = branchId, tab = BranchTab.Postings });
 
     /// <summary>Fills in what the form offers. Returns a page to answer with instead when there's no form to show, or null.</summary>
     private async Task<IActionResult?> LoadChoicesAsync(PostingViewModel model, CancellationToken ct)

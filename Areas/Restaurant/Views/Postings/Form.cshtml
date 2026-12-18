@@ -29,7 +29,7 @@
         {
             <button type="submit" name="publish" value="true" class="btn btn-primary order-1">Publish</button>
         }
-        <a asp-controller="Branches" asp-action="Details" asp-route-id="@Model.BranchId" class="btn btn-ghost order-3">Cancel</a>
+        <a asp-controller="Branches" asp-action="Details" asp-route-id="@Model.BranchId" asp-route-tab="@BranchTab.Postings" class="btn btn-ghost order-3">Cancel</a>
     </div>
 </form>
 

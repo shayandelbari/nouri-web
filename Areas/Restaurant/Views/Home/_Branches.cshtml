@@ -1,0 +1,8 @@
+﻿@model DashboardViewModel
+<partial name="Dashboard/_SectionHeader" model='new SectionHeader("Your branches", new NavItem("Add branch", "plus", Url.Action("Create", "Branches")))' />
+<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    @foreach (var branch in Model.Branches!)
+    {
+        <partial name="_BranchCard" model="branch" />
+    }
+</div>

@@ -2,13 +2,34 @@
 @{
     ViewData["Title"] = Model.Branch.Name;
     ViewData["Badge"] = Model.Branch.Status.ToBadge();
+
+    TabItem Tab(string label, BranchTab tab, int count = 0) =>
+        new(label, Url.Action("Details", new { id = Model.Branch.Id, tab }), tab == Model.Tab, count);
+
+    TabItem[] tabs =
+    [
+        Tab("Orders", BranchTab.Orders, Model.WaitingOrders?.Count ?? 0),
+        Tab("Postings", BranchTab.Postings),
+        Tab("Details", BranchTab.Details)
+    ];
 }
 
-@* The branch's own page. Its orders will be a section here too. *@
-<partial name="_NotOpenNotice" model="Model.Branch" />
-<partial name="_Postings" />
-<partial name="Dashboard/_SectionHeader" model='new SectionHeader("Branch details", new NavItem("Edit", null, Url.Action("Edit", new { id = Model.Branch.Id })))' />
-<div class="grid items-start gap-4 lg:grid-cols-2">
-    <partial name="_ContactCard" model="Model.Branch" />
-    <partial name="_HoursCard" model="Model.Branch" />
-</div>
+<partial name="Dashboard/_Tabs" model="tabs" />
+
+@switch (Model.Tab)
+{
+    case BranchTab.Postings:
+        <partial name="_NotOpenNotice" model="Model.Branch" />
+        <partial name="_Postings" />
+        break;
+    case BranchTab.Details:
+        <partial name="_Details" />
+        break;
+    default:
+        <partial name="_Orders" />
+        break;
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

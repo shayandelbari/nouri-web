@@ -6,13 +6,13 @@ using Nouri.Web.Models.Api;
 
 namespace Nouri.Web.Areas.Restaurant.Controllers;
 
-/// <summary>The restaurant's dashboard, /Restaurant: its active postings, and a card for each branch.</summary>
+/// <summary>The restaurant's dashboard, /Restaurant: its orders to hand over, its active postings, and a card for each branch.</summary>
 [RequireProfile]
 public sealed class HomeController(CurrentRestaurant current, ILogger<HomeController> logger)
     : RestaurantControllerBase(logger)
 {
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(DashboardTab tab, CancellationToken ct)
     {
         IReadOnlyList<BranchResponse>? branches = null;
         try
@@ -24,16 +24,29 @@ public sealed class HomeController(CurrentRestaurant current, ILogger<HomeContro
             AddError(ex, "loading branches");
         }
 
+        IReadOnlyList<OrderResponse>? waitingOrders = null;
+        try
+        {
+            waitingOrders = (await current.LoadOrdersAsync(ct)).WaitingForPickup();
+        }
+        catch (Exception ex) when (IsExpected(ex))
+        {
+            AddError(ex, "loading orders");
+        }
+
         IReadOnlyList<PostingCardViewModel>? activePostings = null;
         try
         {
-            activePostings = (await current.LoadPostingsAsync(ct)).Where(posting => posting.IsActive).ToList();
+            if (tab == DashboardTab.Postings)
+            {
+                activePostings = (await current.LoadPostingsAsync(ct)).Where(posting => posting.IsActive).ToList();
+            }
         }
         catch (Exception ex) when (IsExpected(ex))
         {
             AddError(ex, "loading postings");
         }
 
-        return View(new DashboardViewModel(current.Profile!, activePostings, branches)); // [RequireProfile] loaded the profile
+        return View(new DashboardViewModel(current.Profile!, tab, waitingOrders, activePostings, branches)); // [RequireProfile] loaded the profile
     }
 }

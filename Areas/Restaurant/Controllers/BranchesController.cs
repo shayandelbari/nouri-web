@@ -17,9 +17,9 @@ public sealed class BranchesController(
     CurrentRestaurant current,
     ILogger<BranchesController> logger) : RestaurantControllerBase(logger)
 {
-    /// <summary>The branch's own page, where its work happens: /Restaurant/Branches/Details/{id}.</summary>
+    /// <summary>The branch's own page, where its work happens: /Restaurant/Branches/Details/{id}?tab=Postings.</summary>
     [HttpGet]
-    public async Task<IActionResult> Details(string id, CancellationToken ct)
+    public async Task<IActionResult> Details(string id, BranchTab tab, CancellationToken ct)
     {
         var (branch, problem) = await FindAsync(id, ct);
         if (problem is not null)
@@ -27,17 +27,30 @@ public sealed class BranchesController(
             return problem;
         }
 
-        IReadOnlyList<PostingCardViewModel>? postings = null;
+        IReadOnlyList<OrderResponse>? waitingOrders = null;
         try
         {
-            postings = (await current.LoadPostingsAsync(ct)).Where(posting => posting.Posting.BranchId == id).ToList();
+            waitingOrders = (await current.LoadOrdersAsync(ct)).Where(order => order.BranchId == id).WaitingForPickup();
         }
         catch (Exception ex) when (IsExpected(ex))
         {
-            AddError(ex, "loading a branch's postings"); // the rest of the page still works
+            AddError(ex, "loading a branch's orders"); // the rest of the page still works
         }
 
-        return View(new BranchPageViewModel(branch!, postings));
+        IReadOnlyList<PostingCardViewModel>? postings = null;
+        try
+        {
+            if (tab == BranchTab.Postings)
+            {
+                postings = (await current.LoadPostingsAsync(ct)).Where(posting => posting.Posting.BranchId == id).ToList();
+            }
+        }
+        catch (Exception ex) when (IsExpected(ex))
+        {
+            AddError(ex, "loading a branch's postings");
+        }
+
+        return View(new BranchPageViewModel(branch!, tab, waitingOrders, postings));
     }
 
     [HttpGet]
@@ -97,7 +110,7 @@ public sealed class BranchesController(
         {
             var updated = await api.UpdateBranchAsync(id, ToRequest(model, branch!.SpecialHours), ct);
             TempData.AddToast(ToastVariant.Success, $"{updated.Name} is up to date.", title: "Branch saved");
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectToAction(nameof(Details), new { id, tab = BranchTab.Details });
         }
         catch (NouriApiException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
         {

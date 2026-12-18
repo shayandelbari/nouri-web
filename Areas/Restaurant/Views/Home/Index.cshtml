@@ -2,6 +2,16 @@
 @{
     ViewData["Title"] = "Dashboard";
     ViewData["Badge"] = Model.Restaurant.Status.ToBadge();
+
+    TabItem Tab(string label, DashboardTab tab, int count = 0) =>
+        new(label, Url.Action("Index", new { tab }), tab == Model.Tab, count);
+
+    TabItem[] tabs =
+    [
+        Tab("Branches", DashboardTab.Branches),
+        Tab("Orders", DashboardTab.Orders, Model.WaitingOrders?.Count ?? 0),
+        Tab("Postings", DashboardTab.Postings)
+    ];
 }
 
 <partial name="_StatusNotice" model="Model.Restaurant" />
@@ -16,12 +26,18 @@ else if (Model.Branches.Count == 0)
 }
 else
 {
-    <partial name="_ActivePostings" />
-    <partial name="Dashboard/_SectionHeader" model='new SectionHeader("Your branches", new NavItem("Add branch", "plus", Url.Action("Create", "Branches")))' />
-    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        @foreach (var branch in Model.Branches)
-        {
-            <partial name="_BranchCard" model="branch" />
-        }
-    </div>
+    <partial name="Dashboard/_Tabs" model="tabs" />
+
+    switch (Model.Tab)
+    {
+        case DashboardTab.Orders:
+            <partial name="_WaitingOrders" />
+            break;
+        case DashboardTab.Postings:
+            <partial name="_ActivePostings" />
+            break;
+        default:
+            <partial name="_Branches" />
+            break;
+    }
 }
