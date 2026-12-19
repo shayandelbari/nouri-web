@@ -32,6 +32,8 @@ public enum NotificationType
     OrderCancelled,
     OrderRefunded,
     PickupEndingSoon,
+    OrderPickedUp,
+    OrderNoShow, // to the restaurant too
     FavoritePosted,
 
     // To admins
