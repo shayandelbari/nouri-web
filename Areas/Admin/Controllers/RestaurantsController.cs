@@ -84,18 +84,20 @@ public sealed class RestaurantsController(NouriApiClient api, ILogger<Restaurant
         return BackTo(status);
     }
 
+    /// <summary>returnUrl is set when another page sent the form, like a flagged restaurant on /Admin/Reports.</summary>
     [HttpPost]
-    public async Task<IActionResult> Suspend(string id, StatusReasonViewModel model, RestaurantStatus status, CancellationToken ct)
+    public async Task<IActionResult> Suspend(
+        string id, StatusReasonViewModel model, RestaurantStatus status, string? returnUrl, CancellationToken ct)
     {
         if (ToastIfInvalid())
         {
-            return BackTo(status);
+            return BackTo(status, returnUrl);
         }
 
         try
         {
             var saved = await api.SuspendRestaurantAsync(id, model.Reason.Trim(), ct);
-            TempData.AddToast(ToastVariant.Success, $"{RestaurantListViewModel.NameOf(saved)}'s postings on sale were cancelled.",
+            TempData.AddToast(ToastVariant.Success, $"{RestaurantListViewModel.NameOf(saved)}'s postings on sale were cancelled and its open reports resolved.",
                 title: "Restaurant suspended");
         }
         catch (Exception ex) when (IsExpected(ex))
@@ -103,12 +105,14 @@ public sealed class RestaurantsController(NouriApiClient api, ILogger<Restaurant
             AddErrorToast(ex, "suspending a restaurant");
         }
 
-        return BackTo(status);
+        return BackTo(status, returnUrl);
     }
 
     // ---------- Helpers ----------
 
-    private RedirectToActionResult BackTo(RestaurantStatus status) => RedirectToAction(nameof(Index), new { status });
+    /// <summary>Back to the tab the admin came from, or to returnUrl when it's a page of this site.</summary>
+    private IActionResult BackTo(RestaurantStatus status, string? returnUrl = null) =>
+        Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction(nameof(Index), new { status });
 
     /// <summary>For the category column. Includes deactivated categories, which restaurants may still have.</summary>
     private async Task<IReadOnlyDictionary<string, string>> LoadCategoryNamesAsync(CancellationToken ct)

@@ -10,7 +10,8 @@
         new("Restaurants", "store", LinkTo("Restaurants"), On("Restaurants") || On("Reviews")),
         new("Restaurant categories", "grid", LinkTo("RestaurantCategories"), On("RestaurantCategories")),
         new("Food categories", "folder", LinkTo("FoodCategories"), On("FoodCategories")),
-        new("Food tags", "tag", LinkTo("FoodTags"), On("FoodTags"))
+        new("Food tags", "tag", LinkTo("FoodTags"), On("FoodTags")),
+        new("Reports", "flag", LinkTo("Reports"), On("Reports"))
     ];
 }
 @foreach (var item in pages)
