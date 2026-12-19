@@ -4,7 +4,8 @@ namespace Nouri.Web.Options;
 
 /// <summary>
 /// Where the Spring Boot API lives. Bound from the "NouriApi" config section.
-/// Development: appsettings.Development.json. Deployment: the NouriApi__BaseUrl environment variable.
+/// Development: appsettings.Development.json (local backend). Production: appsettings.Production.json (deployed backend).
+/// The NouriApi__BaseUrl environment variable overrides both.
 /// </summary>
 public sealed class NouriApiOptions
 {

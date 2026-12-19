@@ -22,9 +22,16 @@ if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddHostedService<TailwindWatcher>();
 }
+else
+{
+    // ASP.NET does these two by itself in Development only. The "production" launch profile needs them too,
+    // because it runs the Production environment from the source code. Both do nothing on a published site.
+    builder.Configuration.AddUserSecrets<Program>(optional: true); // the Firebase key
+    builder.WebHost.UseStaticWebAssets();                          // the built CSS and JS files
+}
 
 // ---------- Configuration ----------
-// Values come from appsettings*.json, user-secrets (development) and environment variables (deployment).
+// Values come from appsettings*.json, user-secrets (your machine) and environment variables (a published site).
 // ValidateOnStart: if a value is missing, the app refuses to start with a clear message,
 // instead of failing later on the first login.
 builder.Services.AddOptions<NouriApiOptions>()

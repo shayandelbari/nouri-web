@@ -9,10 +9,10 @@ ASP.NET Core MVC (.NET 10) client for Nouri, styled with Tailwind CSS v4. It tal
 
 ## Configuration
 
-| Setting | Development | Deployment (environment variable) |
+| Setting | Where it's set | On a published site (environment variable) |
 | --- | --- | --- |
-| `NouriApi:BaseUrl`: where the Spring API runs | `appsettings.Development.json` (`http://localhost:8080`) | `NouriApi__BaseUrl` |
-| `Firebase:WebApiKey`: used to sign users in | `dotnet user-secrets` (below) | `Firebase__WebApiKey` |
+| `NouriApi:BaseUrl`: where the Spring API runs | `appsettings.Development.json` (local backend) or `appsettings.Production.json` (deployed backend) | `NouriApi__BaseUrl`, only to override the file |
+| `Firebase:WebApiKey`: used to sign users in | `dotnet user-secrets` (below), for both modes | `Firebase__WebApiKey` |
 
 The app won't start if either is missing. It stops with a message saying which setting to add.
 
@@ -27,13 +27,18 @@ User-secrets are stored in your user profile, not in the project folder, so the 
 
 ## Run it
 
-```bash
-dotnet watch
-```
+There are two modes. Each is a launch profile in `Properties/launchSettings.json`:
 
-That's the only command. The first run installs the npm packages and generates `wwwroot/css/app.css`. It then starts the app along with a Tailwind watcher. When you edit a view or `Styles/app.css`, the CSS rebuilds and `dotnet watch` updates the browser.
+| Mode | Command | Backend |
+| --- | --- | --- |
+| dev | `dotnet watch` | The one on your computer (`http://localhost:8080`), which has to be running |
+| production | `dotnet run --launch-profile production` | The deployed one. Nothing else to start |
 
-Your IDE's Run button (Rider, VS Code, Visual Studio) works the same way, because the watcher starts with the app in the Development environment.
+Both open on `http://localhost:5226`, so run one at a time. In an IDE, pick the profile next to the Run button.
+
+**While you work on the code, use dev.** The first run installs the npm packages and generates `wwwroot/css/app.css`. It then starts the app along with a Tailwind watcher. When you edit a view or `Styles/app.css`, the CSS rebuilds and `dotnet watch` updates the browser.
+
+Your IDE's Run button (Rider, VS Code, Visual Studio) works the same way with the dev profile, because the watcher starts with the app in the Development environment. In production mode the CSS is built once, when the app starts.
 
 ## Build and publish
 
