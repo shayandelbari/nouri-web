@@ -1,0 +1,13 @@
+﻿@model (ReportType Category, DateOnly? ReportedOn, string? Description)
+@* One report: its type, the day it was sent, and what the client wrote. Used on every tab of /Admin/Reports. *@
+<p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <span class="rounded-xs bg-muted px-2 py-0.5 text-xs font-medium @(Model.Category is ReportType.FoodSafety or ReportType.Abuse ? "text-destructive" : "text-muted-foreground")">@ReportListViewModel.NameOf(Model.Category)</span>
+    @if (Model.ReportedOn is { } day)
+    {
+        <time datetime="@day.ToString("yyyy-MM-dd")" class="text-xs text-muted-foreground">@day.ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)</time>
+    }
+</p>
+@if (!string.IsNullOrWhiteSpace(Model.Description))
+{
+    <p class="mt-1 text-sm wrap-anywhere">@Model.Description</p>
+}

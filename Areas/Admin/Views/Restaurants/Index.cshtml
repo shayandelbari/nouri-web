@@ -62,7 +62,7 @@ else
                     @switch (restaurant.Status)
                     {
                         case RestaurantStatus.Pending:
-                            var reject = new ReasonDialog($"reject-{restaurant.Id}", "Reject", restaurant, Model.Status,
+                            var reject = new ReasonDialog($"reject-{restaurant.Id}", "Reject", restaurant.Id, Model.Status,
                                 Title: $"Reject {name}?",
                                 Description: "The owner sees this reason, and can fix the profile and send it again.",
                                 SubmitLabel: "Reject");
@@ -71,7 +71,7 @@ else
                             <partial name="_ReasonDialog" model="reject" />
                             break;
                         case RestaurantStatus.Approved:
-                            var suspend = new ReasonDialog($"suspend-{restaurant.Id}", "Suspend", restaurant, Model.Status,
+                            var suspend = new ReasonDialog($"suspend-{restaurant.Id}", "Suspend", restaurant.Id, Model.Status,
                                 Title: $"Suspend {name}?",
                                 Description: "It won't be able to publish postings, and the ones on sale now are cancelled. The owner sees this reason.",
                                 SubmitLabel: "Suspend");
